@@ -105,7 +105,7 @@
                     <span class="font-mono text-xs sm:text-sm tracking-wider text-slate-300">SYSTEM ONLINE // CREATIVE STUDIO 2026</span>
                 </div>
 
-                <!-- Main Greeting Headline (Required Exact Text + Interactive Scramble/Glitch) -->
+                <!-- Main Greeting Headline -->
                 <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.15] mb-6 select-none">
                     <span id="hero-title" class="inline-block bg-gradient-to-r from-white via-cyan-200 to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(0,240,255,0.25)] cursor-pointer" title="クリックでグリッチ再起動">
                         ようこそ yamachin.website へ
@@ -243,7 +243,7 @@
             </div>
         </section>
 
-<!-- ==================== 03. WORKS / PROJECTS SECTION ==================== -->
+        <!-- ==================== 03. WORKS / PROJECTS SECTION ==================== -->
         <section id="works" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-t border-white/10">
             <div class="max-w-6xl mx-auto">
                 <!-- Header + Filter Tabs -->
@@ -264,12 +264,11 @@
                 <!-- Interactive 3D Tilt Project Cards Grid -->
                 <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                     
-                    <!-- Project Card 1: バリ島 ゴミ銀行 (目玉プロジェクトとして最初に配置！) -->
+                    <!-- Project Card 1: バリ島 ゴミ銀行 -->
                     <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-emerald-400/60 md:col-span-2" data-category="bali">
                         <div class="grid grid-cols-1 md:grid-cols-12">
                             <div class="relative h-60 md:h-auto md:col-span-6 overflow-hidden bg-slate-900">
-                                <!-- ★画像変更箇所: src="実際の画像パス" に書き換え -->
-                                <img src="/src/bali.png" alt="Bali Waste Bank" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <img src="./src/bali.png" alt="Bali Waste Bank" onerror="this.src='https://placehold.co/800x500/062019/34d399?text=BALI+WASTE+BANK+PROJECT'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-emerald-400/40 font-mono text-xs text-emerald-400">
                                     #01 // BALI × SUSTAINABILITY
                                 </div>
@@ -289,11 +288,15 @@
                                         <span>#WasteBank</span>
                                         <span>#SocialGood</span>
                                     </div>
-                                    <!-- ★リンク変更箇所: 第3引数のURLを書き換え -->
-                                    <button onclick="openProjectModal('Bali Waste Bank (バリ島ゴミ銀行)', 'バリ島の環境問題にテクノロジーで挑むゴミ銀行プラットフォーム。回収量の記録やインセンティブ管理をWeb上で完結させ、地域のクリーン化と経済循環を両立させるプロジェクトです。', 'https://bali.yamachin.website')" class="px-4 py-2 rounded-lg bg-emerald-400 text-black hover:bg-emerald-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
-                                        <span>VISIT SITE</span>
-                                        <i class="fa-solid fa-up-right-from-square"></i>
-                                    </button>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="openProjectModal('Bali Waste Bank (バリ島ゴミ銀行)', 'バリ島の環境問題にテクノロジーで挑むゴミ銀行プラットフォーム。回収量の記録やインセンティブ管理をWeb上で完結させ、地域のクリーン化と経済循環を両立させるプロジェクトです。', 'https://bali.yamachin.website')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold transition">
+                                            INFO
+                                        </button>
+                                        <a href="https://bali.yamachin.website" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-400 text-black hover:bg-emerald-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                            <span>VISIT SITE</span>
+                                            <i class="fa-solid fa-up-right-from-square"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -303,7 +306,6 @@
                     <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-cyan-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <!-- ★画像変更箇所 -->
                                 <img src="https://placehold.co/800x500/0b1120/00f0ff?text=LOCAL+VIDEO+TRIMMER" alt="動画トリミングツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-cyan-400">
                                     #02 // 100% LOCAL PROCESSING
@@ -322,13 +324,16 @@
                             <div class="flex gap-2 font-mono text-[11px] text-slate-400">
                                 <span>#LocalOnly</span>
                                 <span>#NoUpload</span>
-                                <span>#FFmpegWasm</span>
                             </div>
-                            <!-- ★リンク変更箇所 -->
-                            <button onclick="openProjectModal('Local Video Trimmer', '動画を外部サーバーに一切送信せず、お使いの端末（ブラウザ内）だけで完結してトリミングできるツールです。大容量動画でも待ち時間ゼロで安全に編集できます。', '/a/localvideotrimmer.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>OPEN</span>
-                                <i class="fa-solid fa-up-right-from-square"></i>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openProjectModal('Local Video Trimmer', '動画を外部サーバーに一切送信せず、お使いの端末（ブラウザ内）だけで完結してトリミングできるツールです。大容量動画でも待ち時間ゼロで安全に編集できます。', './a/localvideotrimmer.html')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold transition">
+                                    INFO
+                                </button>
+                                <a href="./a/localvideotrimmer.html" class="px-3.5 py-2 rounded-lg bg-cyan-400 text-black hover:bg-cyan-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                    <span>OPEN</span>
+                                    <i class="fa-solid fa-up-right-from-square"></i>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -336,7 +341,6 @@
                     <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-fuchsia-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <!-- ★画像変更箇所 -->
                                 <img src="https://placehold.co/800x500/180824/f472b6?text=LOCAL+VIDEO+COMPRESSOR" alt="動画圧縮ツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-fuchsia-400">
                                     #03 // 100% LOCAL PROCESSING
@@ -356,11 +360,15 @@
                                 <span>#Compression</span>
                                 <span>#BrowserSide</span>
                             </div>
-                            <!-- ★リンク変更箇所 -->
-                            <button onclick="openProjectModal('Local Video Compressor', 'DiscordやSNSの容量制限に引っかかる動画をブラウザだけでサクッと圧縮。サーバー通信を行わない完全ローカル処理設計です。', '/i/localvidpress.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-fuchsia-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>OPEN</span>
-                                <i class="fa-solid fa-up-right-from-square"></i>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openProjectModal('Local Video Compressor', 'DiscordやSNSの容量制限に引っかかる動画をブラウザだけでサクッと圧縮。サーバー通信を行わない完全ローカル処理設計です。', './i/localvidpress.html')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold transition">
+                                    INFO
+                                </button>
+                                <a href="./i/localvidpress.html" class="px-3.5 py-2 rounded-lg bg-fuchsia-400 text-black hover:bg-fuchsia-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                    <span>OPEN</span>
+                                    <i class="fa-solid fa-up-right-from-square"></i>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -368,7 +376,6 @@
                     <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-amber-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <!-- ★画像変更箇所 -->
                                 <img src="https://placehold.co/800x500/221606/fbbf24?text=LOCAL+FORMAT+CONVERTER" alt="動画拡張子変換ツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-amber-400">
                                     #04 // 100% LOCAL PROCESSING
@@ -389,11 +396,15 @@
                                 <span>#WEBM</span>
                                 <span>#MOV</span>
                             </div>
-                            <!-- ★リンク変更箇所 -->
-                            <button onclick="openProjectModal('Local Format Converter', '各種動画ファイルの拡張子をブラウザ上のローカル処理のみで変換。完全無料・登録不要・アップロード不要で動作します。', '/u/localmediastudio.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>OPEN</span>
-                                <i class="fa-solid fa-up-right-from-square"></i>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openProjectModal('Local Format Converter', '各種動画ファイルの拡張子をブラウザ上のローカル処理のみで変換。完全無料・登録不要・アップロード不要で動作します。', './u/localmediastudio.html')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold transition">
+                                    INFO
+                                </button>
+                                <a href="./u/localmediastudio.html" class="px-3.5 py-2 rounded-lg bg-amber-400 text-black hover:bg-amber-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                    <span>OPEN</span>
+                                    <i class="fa-solid fa-up-right-from-square"></i>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -401,7 +412,6 @@
                     <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-rose-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <!-- ★画像変更箇所 -->
                                 <img src="https://placehold.co/800x500/240912/fb7185?text=STREAM+SAVER+UTILITY" alt="YouTube Downloader" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-rose-400">
                                     #05 // WEB UTILITY
@@ -421,11 +431,16 @@
                                 <span>#CleanUI</span>
                                 <span>#FastFetch</span>
                             </div>
-                            <!-- ★リンク変更箇所 -->
-                            <button onclick="openProjectModal('YouTube Downloader', '広告やポップアップのないミニマルなUIで動作する自作の保存ユーティリティです。', 'https://ダウンローダーのURL')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-rose-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>OPEN</span>
-                                <i class="fa-solid fa-up-right-from-square"></i>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openProjectModal('YouTube Downloader', '広告やポップアップのないミニマルなUIで動作する自作の保存ユーティリティです。', './e/ytdownloader.html')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs font-bold transition">
+                                    INFO
+                                </button>
+                                <!-- ★YouTubeダウンローダーの実際のファイルパスに書き換えてください -->
+                                <a href="./e/ytdownloader.html" class="px-3.5 py-2 rounded-lg bg-rose-400 text-black hover:bg-rose-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                    <span>OPEN</span>
+                                    <i class="fa-solid fa-up-right-from-square"></i>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -459,142 +474,187 @@
                             <i class="fa-brands fa-x-twitter text-xl text-slate-300 group-hover:text-cyan-400 transition"></i>
                             <span>X / TWITTER</span>
                         </a>
-                        <a href="https://github.com/yamachin8"; class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
+                        <a href="#contact" onclick="showToast('GitHubリンクはここに設定できます！'); return false;" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
                             <i class="fa-brands fa-github text-xl text-slate-300 group-hover:text-cyan-400 transition"></i>
                             <span>GITHUB</span>
                         </a>
-                        <a href="#contact" onclick="showToast('飛べると思った？'); return false;" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
+                        <a href="#contact" onclick="showToast('YouTubeリンクはここに設定できます！'); return false;" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
                             <i class="fa-brands fa-youtube text-xl text-slate-300 group-hover:text-rose-400 transition"></i>
                             <span>YOUTUBE</span>
                         </a>
-                        <a href="#contact" onclick="showToast('いつか設定するかもー'); return false;" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
-                            <i class="fa-brands fa-discord text-xl text-slate-300 group-hover:text-indigo-400 transition"></i>
-                            <span>DISCORD</span>
+                        <a href="#home" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 transition flex flex-col items-center gap-2 group">
+                            <i class="fa-solid fa-arrow-up text-xl text-slate-300 group-hover:text-cyan-400 transition"></i>
+                            <span>BACK TO TOP</span>
                         </a>
                     </div>
                 </div>
             </div>
         </section>
+
     </main>
 
     <!-- Footer -->
-    <footer class="relative z-10 border-t border-white/10 bg-[#040406] py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
-            <div>
-                &copy; 2026 <span class="text-slate-300 font-bold">yamachin.website</span> — All Rights Reserved.
-            </div>
-            <div class="flex items-center gap-4">
-                <span>DESIGNED WITH PASSION</span>
-                <a href="#home" class="text-cyan-400 hover:underline">TOP &uarr;</a>
-            </div>
-        </div>
+    <footer class="relative z-10 border-t border-white/10 py-8 px-4 text-center font-mono text-xs text-slate-500">
+        <p>&copy; 2026 <span class="text-slate-300 font-bold">yamachin.website</span> — All Rights Reserved. Crafted with Code &amp; Curiosity.</p>
     </footer>
 
-    <!-- Project Details Modal (Hidden by default) -->
+    <!-- Project Details Modal (実際にリンク遷移できるよう修正済み) -->
     <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="w-full max-w-lg rounded-2xl bg-[#0b0c12] border border-cyan-400/40 p-6 sm:p-8 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
-            <button onclick="closeProjectModal()" aria-label="Close Modal" class="absolute top-4 right-4 w-9 h-9 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">
+        <div class="max-w-lg w-full rounded-2xl bg-[#0c0c14] border border-cyan-400/40 p-6 sm:p-8 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            <button onclick="closeProjectModal()" aria-label="Close Modal" class="absolute top-5 right-5 w-9 h-9 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="font-mono text-xs text-cyan-400 mb-2">// PROJECT ARCHIVE</div>
+            <div class="font-mono text-xs text-cyan-400 mb-2">// PROJECT SPECIFICATION</div>
             <h3 id="modal-title" class="text-2xl font-black text-white mb-4">Project Title</h3>
             <p id="modal-desc" class="text-slate-300 text-sm leading-relaxed mb-6">Project description goes here.</p>
-            <div class="flex items-center justify-end gap-3">
-                <button onclick="closeProjectModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-xs font-bold transition">
-                    CLOSE
-                </button>
-                <a id="modal-link" href="#works" onclick="closeProjectModal(); showToast('デモページへのリンクをここに設定できます！'); return false;" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-mono text-xs font-extrabold transition">
-                    LAUNCH DEMO
+            <div class="flex justify-end gap-3 font-mono text-xs">
+                <button onclick="closeProjectModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition">CLOSE</button>
+                <a id="modal-link" href="#" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-extrabold transition flex items-center gap-2">
+                    <span>LAUNCH SITE</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Interactive JavaScript -->
+    <!-- Interactive JavaScript Engine -->
     <script>
-        // ==========================================
-        // 1. HERO TEXT GLITCH / SCRAMBLE ANIMATION
-        // ==========================================
-        const heroTitleEl = document.getElementById('hero-title');
-        const originalHeroText = 'ようこそ yamachin.website へ';
-        const scrambleChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*アイウエオカキクケコ';
+        // ==================== 1. TEXT SCRAMBLE / GLITCH ANIMATION ====================
+        const heroTitle = document.getElementById('hero-title');
+        const originalText = "ようこそ yamachin.website へ";
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*<>[]{}アイウエオカキクケコ";
         let scrambleInterval = null;
 
         function triggerGlitchEffect() {
             let iteration = 0;
             clearInterval(scrambleInterval);
 
-            scrambleInterval = setInterval(() => {
-                heroTitleEl.innerText = originalHeroText
-                    .split('')
-                    .map((char, index) => {
-                        if (char === ' ') return ' ';
-                        if (index < iteration) {
-                            return originalHeroText[index];
-                        }
-                        return scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
-                    })
-                    .join('');
+            const icon = document.getElementById('glitch-icon');
+            if (icon) {
+                icon.classList.add('animate-spin');
+                setTimeout(() => icon.classList.remove('animate-spin'), 500);
+            }
 
-                if (iteration >= originalHeroText.length) {
+            scrambleInterval = setInterval(() => {
+                heroTitle.innerText = originalText
+                    .split("")
+                    .map((letter, index) => {
+                        if (letter === " ") return " ";
+                        if (index < iteration) {
+                            return originalText[index];
+                        }
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    })
+                    .join("");
+
+                if (iteration >= originalText.length) {
                     clearInterval(scrambleInterval);
-                    heroTitleEl.innerText = originalHeroText;
+                    heroTitle.innerText = originalText;
                 }
                 iteration += 1 / 2;
             }, 30);
         }
 
-        // Trigger on click
-        heroTitleEl.addEventListener('click', triggerGlitchEffect);
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(triggerGlitchEffect, 200);
+        });
+        heroTitle.addEventListener('click', triggerGlitchEffect);
 
-        // ==========================================
-        // 2. TYPEWRITER SUB-HEADLINE LOOP
-        // ==========================================
+        // ==================== 2. TYPEWRITER SUBTITLE ====================
         const phrases = [
-            'Welcome to yamachin.website!',
-            'Creative Coding & Digital Playground.',
-            'Crafting Future Web Experiences.',
-            'アイデアを形にするクリエイティブ空間。'
+            "Welcome to yamachin.website!",
+            "Local Video Tools & Bali Waste Bank",
+            "Creative Coding & Web Experiments",
+            "Designing the Future of the Web"
         ];
-        let phraseIndex = 0;
-        let charIndex = 0;
+        let phraseIdx = 0;
+        let charIdx = 0;
         let isDeleting = false;
         const typewriterEl = document.getElementById('typewriter-text');
 
-        function runTypewriter() {
-            const currentPhrase = phrases[phraseIndex];
+        function typeLoop() {
+            const currentPhrase = phrases[phraseIdx];
             if (isDeleting) {
-                typewriterEl.textContent = currentPhrase.substring(0, charIndex - 1);
-                charIndex--;
+                typewriterEl.textContent = currentPhrase.substring(0, charIdx - 1);
+                charIdx--;
             } else {
-                typewriterEl.textContent = currentPhrase.substring(0, charIndex + 1);
-                charIndex++;
+                typewriterEl.textContent = currentPhrase.substring(0, charIdx + 1);
+                charIdx++;
             }
 
-            let speed = isDeleting ? 35 : 70;
+            let speed = isDeleting ? 35 : 75;
 
-            if (!isDeleting && charIndex === currentPhrase.length) {
-                speed = 2000; // Pause at end
+            if (!isDeleting && charIdx === currentPhrase.length) {
+                speed = 2000;
                 isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
+            } else if (isDeleting && charIdx === 0) {
                 isDeleting = false;
-                phraseIndex = (phraseIndex + 1) % phrases.length;
+                phraseIdx = (phraseIdx + 1) % phrases.length;
                 speed = 400;
             }
+            setTimeout(typeLoop, speed);
+        }
+        typeLoop();
 
-            setTimeout(runTypewriter, speed);
+        // ==================== 3. THEME SWITCHER (CYBER / MINIMAL / TERMINAL) ====================
+        let particleColor = '0, 240, 255';
+
+        function setTheme(mode) {
+            const body = document.getElementById('app-body');
+            const btnCyber = document.getElementById('btn-theme-cyber');
+            const btnMinimal = document.getElementById('btn-theme-minimal');
+            const btnTerminal = document.getElementById('btn-theme-terminal');
+            const cursorGlow = document.getElementById('cursor-glow');
+            const brandDot = document.getElementById('brand-dot');
+            const brandBadge = document.getElementById('brand-badge');
+            const ctaPrimary = document.getElementById('cta-primary');
+            const typewriterWrap = document.getElementById('typewriter-wrapper');
+
+            [btnCyber, btnMinimal, btnTerminal].forEach(btn => {
+                btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition-all";
+            });
+
+            if (mode === 'cyber') {
+                body.style.backgroundColor = '#050508';
+                particleColor = '0, 240, 255';
+                cursorGlow.style.background = 'radial-gradient(circle, #00f0ff 0%, transparent 70%)';
+                heroTitle.className = "inline-block bg-gradient-to-r from-white via-cyan-200 to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(0,240,255,0.25)] cursor-pointer";
+                brandDot.className = "text-cyan-400";
+                brandBadge.className = "inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-400 text-black font-black shadow-[0_0_15px_rgba(0,240,255,0.6)] group-hover:rotate-12 transition-transform";
+                ctaPrimary.className = "w-full sm:w-auto px-8 py-4 rounded-xl bg-cyan-400 text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#d946ef] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#d946ef] transition-all flex items-center justify-center gap-2.5";
+                typewriterWrap.className = "font-mono text-base sm:text-xl md:text-2xl text-cyan-400";
+                btnCyber.className = "px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-cyan-400 text-black shadow-[0_0_10px_rgba(0,240,255,0.5)]";
+                showToast("Theme: CYBER NEON activated.");
+            } else if (mode === 'minimal') {
+                body.style.backgroundColor = '#0b0c0e';
+                particleColor = '226, 232, 240';
+                cursorGlow.style.background = 'radial-gradient(circle, #ffffff 0%, transparent 70%)';
+                heroTitle.className = "inline-block bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent cursor-pointer";
+                brandDot.className = "text-slate-400";
+                brandBadge.className = "inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white text-black font-black group-hover:rotate-12 transition-transform";
+                ctaPrimary.className = "w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#64748b] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2.5";
+                typewriterWrap.className = "font-mono text-base sm:text-xl md:text-2xl text-slate-300";
+                btnMinimal.className = "px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-white text-black";
+                showToast("Theme: MINIMAL MONO activated.");
+            } else if (mode === 'terminal') {
+                body.style.backgroundColor = '#020a04';
+                particleColor = '52, 211, 153';
+                cursorGlow.style.background = 'radial-gradient(circle, #10b981 0%, transparent 70%)';
+                heroTitle.className = "inline-block bg-gradient-to-r from-emerald-300 via-green-400 to-lime-300 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(16,185,129,0.4)] cursor-pointer font-mono";
+                brandDot.className = "text-emerald-400";
+                brandBadge.className = "inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-400 text-black font-black shadow-[0_0_15px_rgba(16,185,129,0.6)] group-hover:rotate-12 transition-transform";
+                ctaPrimary.className = "w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-400 text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#065f46] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2.5";
+                typewriterWrap.className = "font-mono text-base sm:text-xl md:text-2xl text-emerald-400";
+                btnTerminal.className = "px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-emerald-400 text-black shadow-[0_0_10px_rgba(16,185,129,0.5)]";
+                showToast("Theme: HACKER TERMINAL activated.");
+            }
         }
 
-        // ==========================================
-        // 3. INTERACTIVE PARTICLE & CYBER GRID CANVAS
-        // ==========================================
+        // ==================== 4. INTERACTIVE PARTICLE NETWORK CANVAS ====================
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        let particleColor = 'rgba(0, 240, 255, 0.55)';
-        let lineColor = 'rgba(0, 240, 255, 0.12)';
-        let gridColor = 'rgba(255, 255, 255, 0.03)';
-        let mouse = { x: null, y: null };
+        const mouse = { x: null, y: null, radius: 140 };
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
@@ -602,116 +662,90 @@
             initParticles();
         }
 
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+            const glow = document.getElementById('cursor-glow');
+            if (glow) {
+                glow.style.left = e.clientX + 'px';
+                glow.style.top = e.clientY + 'px';
+            }
+        });
+
         class Particle {
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.6;
-                this.vy = (Math.random() - 0.5) * 0.6;
-                this.size = Math.random() * 2 + 1;
+                this.size = Math.random() * 2 + 0.8;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = (Math.random() - 0.5) * 0.7;
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
-
                 if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
                 if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
             }
             draw() {
-                ctx.fillStyle = particleColor;
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${particleColor}, 0.65)`;
                 ctx.fill();
             }
         }
 
         function initParticles() {
             particles = [];
-            const count = Math.min(Math.floor((canvas.width * canvas.height) / 18000), 85);
+            const count = Math.min(Math.floor((canvas.width * canvas.height) / 14000), 85);
             for (let i = 0; i < count; i++) {
                 particles.push(new Particle());
             }
         }
 
-        function drawGrid() {
-            const step = 60;
-            ctx.strokeStyle = gridColor;
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += step) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += step) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
-            }
-        }
-
         function animateCanvas() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawGrid();
-
             for (let i = 0; i < particles.length; i++) {
                 particles[i].update();
                 particles[i].draw();
 
-                // Connect nearby particles
                 for (let j = i + 1; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
                     const dy = particles[i].y - particles[j].y;
                     const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 130) {
-                        ctx.strokeStyle = lineColor;
-                        ctx.lineWidth = 1;
+                    if (dist < 120) {
                         ctx.beginPath();
+                        ctx.strokeStyle = `rgba(${particleColor}, ${0.18 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.8;
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
                         ctx.stroke();
                     }
                 }
 
-                // Connect to mouse pointer
                 if (mouse.x !== null && mouse.y !== null) {
                     const dx = particles[i].x - mouse.x;
                     const dy = particles[i].y - mouse.y;
                     const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 160) {
-                        ctx.strokeStyle = particleColor;
-                        ctx.lineWidth = 0.8;
+                    if (dist < mouse.radius) {
                         ctx.beginPath();
+                        ctx.strokeStyle = `rgba(${particleColor}, ${0.4 * (1 - dist / mouse.radius)})`;
+                        ctx.lineWidth = 1.1;
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(mouse.x, mouse.y);
                         ctx.stroke();
                     }
                 }
             }
-
             requestAnimationFrame(animateCanvas);
         }
 
-        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateCanvas();
 
-        // ==========================================
-        // 4. CUSTOM CURSOR SPOTLIGHT & 3D TILT CARDS
-        // ==========================================
-        const cursorGlow = document.getElementById('cursor-glow');
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            if (cursorGlow) {
-                cursorGlow.style.left = `${e.clientX}px`;
-                cursorGlow.style.top = `${e.clientY}px`;
-            }
-        });
-
-        // Subtle 3D tilt effect on desktop cards
-        document.querySelectorAll('.tilt-card').forEach((card) => {
+        // ==================== 5. 3D TILT EFFECT ON CARDS ====================
+        document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
-                if (window.innerWidth < 768) return;
                 const rect = card.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
@@ -721,94 +755,25 @@
                 const rotateY = ((x - centerX) / centerX) * 4;
                 card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
             });
-
             card.addEventListener('mouseleave', () => {
                 card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
             });
         });
 
-        // ==========================================
-        // 5. 3-MODE THEME SWITCHER (CYBER / MINIMAL / TERM)
-        // ==========================================
-        function setTheme(mode) {
-            const body = document.getElementById('app-body');
-            const heroTitle = document.getElementById('hero-title');
-            const ctaPrimary = document.getElementById('cta-primary');
-            const brandBadge = document.getElementById('brand-badge');
-            const brandDot = document.getElementById('brand-dot');
-            const typewriterWrap = document.getElementById('typewriter-wrapper');
-            const statusPing = document.getElementById('status-ping');
-            const statusDot = document.getElementById('status-dot');
-
-            // Reset button states
-            ['cyber', 'minimal', 'terminal'].forEach((t) => {
-                const btn = document.getElementById(`btn-theme-${t}`);
-                btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold text-slate-400 hover:text-white transition-all';
-            });
-
-            const activeBtn = document.getElementById(`btn-theme-${mode}`);
-
-            if (mode === 'cyber') {
-                body.style.backgroundColor = '#050508';
-                particleColor = 'rgba(0, 240, 255, 0.55)';
-                lineColor = 'rgba(0, 240, 255, 0.12)';
-                cursorGlow.style.background = 'radial-gradient(circle, #00f0ff 0%, transparent 70%)';
-                heroTitle.className = 'inline-block bg-gradient-to-r from-white via-cyan-200 to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(0,240,255,0.25)] cursor-pointer';
-                ctaPrimary.className = 'w-full sm:w-auto px-8 py-4 rounded-xl bg-cyan-400 text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#d946ef] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#d946ef] transition-all flex items-center justify-center gap-2.5';
-                brandBadge.className = 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-400 text-black font-black shadow-[0_0_15px_rgba(0,240,255,0.6)] group-hover:rotate-12 transition-transform';
-                brandDot.className = 'text-cyan-400';
-                typewriterWrap.className = 'font-mono text-base sm:text-xl md:text-2xl text-cyan-400';
-                statusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400';
-                activeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-cyan-400 text-black shadow-[0_0_10px_rgba(0,240,255,0.5)]';
-                showToast('Theme switched: CYBER NEON');
-            } else if (mode === 'minimal') {
-                body.style.backgroundColor = '#0b0c0e';
-                particleColor = 'rgba(255, 255, 255, 0.35)';
-                lineColor = 'rgba(255, 255, 255, 0.07)';
-                cursorGlow.style.background = 'radial-gradient(circle, #ffffff 0%, transparent 70%)';
-                heroTitle.className = 'inline-block bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent cursor-pointer';
-                ctaPrimary.className = 'w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#52525b] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2.5';
-                brandBadge.className = 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white text-black font-black group-hover:rotate-12 transition-transform';
-                brandDot.className = 'text-slate-400';
-                typewriterWrap.className = 'font-mono text-base sm:text-xl md:text-2xl text-slate-300';
-                statusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-white';
-                activeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-white text-black';
-                showToast('Theme switched: MINIMAL DARK');
-            } else if (mode === 'terminal') {
-                body.style.backgroundColor = '#020a04';
-                particleColor = 'rgba(16, 185, 129, 0.6)';
-                lineColor = 'rgba(16, 185, 129, 0.14)';
-                cursorGlow.style.background = 'radial-gradient(circle, #10b981 0%, transparent 70%)';
-                heroTitle.className = 'inline-block text-emerald-400 drop-shadow-[0_0_20px_rgba(16,185,129,0.45)] cursor-pointer font-mono';
-                ctaPrimary.className = 'w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-400 text-black font-extrabold font-mono text-sm sm:text-base tracking-wide shadow-[4px_4px_0px_#065f46] hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center justify-center gap-2.5';
-                brandBadge.className = 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-400 text-black font-black shadow-[0_0_15px_rgba(16,185,129,0.6)] group-hover:rotate-12 transition-transform';
-                brandDot.className = 'text-emerald-400';
-                typewriterWrap.className = 'font-mono text-base sm:text-xl md:text-2xl text-emerald-400';
-                statusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
-                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400';
-                activeBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-emerald-400 text-black shadow-[0_0_10px_rgba(16,185,129,0.5)]';
-                showToast('Theme switched: RETRO TERMINAL');
-            }
-        }
-
-        // ==========================================
-        // 6. WORKS FILTER & PROJECT MODAL
-        // ==========================================
+        // ==================== 6. WORKS FILTERING ====================
         function filterWorks(category) {
             const items = document.querySelectorAll('.work-item');
             const buttons = document.querySelectorAll('.filter-btn');
 
-            buttons.forEach((btn) => {
+            buttons.forEach(btn => {
                 if (btn.dataset.filter === category) {
-                    btn.className = 'filter-btn active px-4 py-2 rounded-xl bg-cyan-400 text-black font-bold transition';
+                    btn.className = "filter-btn active px-4 py-2 rounded-xl bg-cyan-400 text-black font-bold transition";
                 } else {
-                    btn.className = 'filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition';
+                    btn.className = "filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition";
                 }
             });
 
-            items.forEach((item) => {
+            items.forEach(item => {
                 if (category === 'all' || item.dataset.category === category) {
                     item.style.display = 'flex';
                 } else {
@@ -817,9 +782,22 @@
             });
         }
 
+        // ==================== 7. PROJECT MODAL (実際のリンクへ移動するよう修正済み) ====================
         function openProjectModal(title, desc, url) {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            const modalLink = document.getElementById('modal-link');
+            modalLink.href = url;
+            
+            // 外部サイト(httpから始まる)なら別タブで開く設定にする
+            if (url.startsWith('http')) {
+                modalLink.target = '_blank';
+                modalLink.rel = 'noopener noreferrer';
+            } else {
+                modalLink.removeAttribute('target');
+                modalLink.removeAttribute('rel');
+            }
+
             const modal = document.getElementById('project-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -831,63 +809,40 @@
             modal.classList.remove('flex');
         }
 
-        // ==========================================
-        // 7. CLIPBOARD COPY & TOAST NOTIFICATION
-        // ==========================================
-        let toastTimeout = null;
-        function showToast(message) {
-            const toastBox = document.getElementById('toast-box');
-            const toastMsg = document.getElementById('toast-msg');
-            toastMsg.innerText = message;
-            toastBox.classList.remove('translate-y-24', 'opacity-0');
-            toastBox.classList.add('translate-y-0', 'opacity-100');
+        document.getElementById('project-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'project-modal') closeProjectModal();
+        });
 
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toastBox.classList.add('translate-y-24', 'opacity-0');
-                toastBox.classList.remove('translate-y-0', 'opacity-100');
-            }, 3000);
+        // ==================== 8. UTILITIES (TOAST, COPY, MOBILE MENU) ====================
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.textContent = msg;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
         }
 
         function copyContactText() {
             const text = document.getElementById('copy-target').innerText;
-            const tempInput = document.createElement('textarea');
-            tempInput.value = text;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast(`コピーしました: ${text}`);
-            } catch (err) {
-                showToast('コピーに失敗しました');
-            }
-            document.body.removeChild(tempInput);
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Copied: ${text}`);
+            }).catch(() => {
+                showToast("Copy failed. Please copy manually.");
+            });
         }
 
-        // ==========================================
-        // 8. MOBILE MENU TOGGLE
-        // ==========================================
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
-        mobileMenuBtn.addEventListener('click', () => {
+        mobileBtn.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
         });
-
-        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
         });
-
-        // ==========================================
-        // 9. INITIALIZE ON WINDOW LOAD
-        // ==========================================
-        window.onload = function () {
-            resizeCanvas();
-            animateCanvas();
-            triggerGlitchEffect();
-            runTypewriter();
-        };
     </script>
 </body>
 </html>
