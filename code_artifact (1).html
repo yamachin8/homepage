@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalMedia Studio - 完全ローカル動画変換ツール</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0b0f19',
+                            panel: '#111827',
+                            card: '#1e293b',
+                            border: '#334155',
+                            accent: '#3b82f6',
+                            accentHover: '#2563eb'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .drop-zone-active {
+            border-color: #3b82f6 !important;
+            background-color: rgba(59, 130, 246, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="bg-studio-bg text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- ヘッダー -->
+    <header class="border-b border-slate-800 bg-studio-panel/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i data-lucide="film" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
+                        LocalMedia Studio
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            100% ローカル処理
+                        </span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- エンジンステータスバッジ -->
+            <div id="engine-status" class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
+                <span id="engine-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="engine-text">変換エンジン準備中...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+        <!-- プライバシー＆ローカル処理バナー -->
+        <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800/80 to-slate-900 border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 shrink-0 mt-0.5 sm:mt-0">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-white">完全ブラウザ内処理・サーバーアップロードなし</h2>
+                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                        選択された動画ファイルはWebAssembly（FFmpeg.wasm）およびブラウザのメディアエンジンを使用して、お使いの端末内のみで変換されます。外部サーバーへの送信は一切行われないため、プライベートな動画や大容量ファイルも安全・高速に処理できます。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- エラー通知エリア（alertの代替） -->
+        <div id="error-banner" class="hidden rounded-2xl bg-red-950/60 border border-red-500/40 p-4 text-red-200 flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+                <div>
+                    <h3 class="text-sm font-semibold text-red-300" id="error-title">エラーが発生しました</h3>
+                    <p class="text-xs text-red-200/80 mt-1" id="error-message"></p>
+                </div>
+            </div>
+            <button onclick="hideError()" class="text-red-400 hover:text-red-200 p-1 rounded-lg">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- ファイルドロップゾーン（初期画面） -->
+        <div id="upload-section" class="transition-all duration-300">
+            <label for="file-input" id="drop-zone" class="group relative flex flex-col items-center justify-center w-full min-h-[280px] rounded-2xl border-2 border-dashed border-slate-700 hover:border-blue-500/70 bg-studio-panel/50 hover:bg-slate-800/40 transition-all cursor-pointer p-8 text-center">
+                <input id="file-input" type="file" accept="video/*,.mkv,.avi,.mov,.flv,.wmv,.webm,.mp4,.gif" class="hidden" />
+                
+                <div class="w-16 h-16 rounded-2xl bg-slate-800 group-hover:bg-blue-500/20 group-hover:scale-105 transition-all flex items-center justify-center mb-4 border border-slate-700 group-hover:border-blue-500/40">
+                    <i data-lucide="upload-cloud" class="w-8 h-8 text-blue-400"></i>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-white mb-1">動画ファイルをドラッグ＆ドロップ</h3>
+                <p class="text-sm text-slate-400 mb-5">またはクリックして端末からファイルを選択</p>
+                
+                <div class="flex flex-wrap justify-center gap-2 max-w-md">
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">MP4</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">WebM</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">MOV</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">AVI</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">MKV</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-mono border border-slate-700/80">GIF</span>
+                </div>
+            </label>
+        </div>
+
+        <!-- ワークスペース（ファイル選択後に表示） -->
+        <div id="workspace-section" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 左カラム：変換設定パネル (5 cols) -->
+            <div class="lg:col-span-5 space-y-5">
+                <div class="rounded-2xl bg-studio-panel border border-slate-800 p-5 space-y-5 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                        <h3 class="font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-blue-400"></i>
+                            変換設定
+                        </h3>
+                        <button id="change-file-btn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            別のファイルを選択
+                        </button>
+                    </div>
+
+                    <!-- 出力フォーマット選択 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-medium text-slate-400">出力フォーマット（拡張子）</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="format-grid">
+                            <button type="button" data-format="mp4" class="format-btn active flex flex-col items-start p-2.5 rounded-xl border border-blue-500 bg-blue-500/15 text-left transition-all">
+                                <span class="text-sm font-bold text-white">MP4</span>
+                                <span class="text-[11px] text-blue-300">H.264 標準</span>
+                            </button>
+                            <button type="button" data-format="webm" class="format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all">
+                                <span class="text-sm font-bold text-slate-200">WebM</span>
+                                <span class="text-[11px] text-slate-400">VP8 / Web向け</span>
+                            </button>
+                            <button type="button" data-format="mov" class="format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all">
+                                <span class="text-sm font-bold text-slate-200">MOV</span>
+                                <span class="text-[11px] text-slate-400">Apple QuickTime</span>
+                            </button>
+                            <button type="button" data-format="avi" class="format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all">
+                                <span class="text-sm font-bold text-slate-200">AVI</span>
+                                <span class="text-[11px] text-slate-400">Windows汎用</span>
+                            </button>
+                            <button type="button" data-format="gif" class="format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all">
+                                <span class="text-sm font-bold text-slate-200">GIF</span>
+                                <span class="text-[11px] text-slate-400">アニメーション</span>
+                            </button>
+                            <button type="button" data-format="mp3" class="format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all">
+                                <span class="text-sm font-bold text-slate-200">MP3 / WAV</span>
+                                <span class="text-[11px] text-slate-400">音声のみ抽出</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 音声フォーマットサブ選択（MP3/WAV選択時のみ表示） -->
+                    <div id="audio-sub-options" class="hidden space-y-2 p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+                        <label class="block text-xs font-medium text-slate-300">音声コーデック選択</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-700 cursor-pointer">
+                                <input type="radio" name="audio-ext" value="mp3" checked class="text-blue-500 focus:ring-0">
+                                <span class="text-xs font-medium">MP3 (圧縮・軽量)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-700 cursor-pointer">
+                                <input type="radio" name="audio-ext" value="wav" class="text-blue-500 focus:ring-0">
+                                <span class="text-xs font-medium">WAV (無圧縮・高音質)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 画質・プリセット設定 -->
+                    <div id="quality-setting-group" class="space-y-2">
+                        <label for="quality-select" class="block text-xs font-medium text-slate-400">画質・圧縮プリセット</label>
+                        <select id="quality-select" class="w-full rounded-xl bg-slate-800 border border-slate-700 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="original">オリジナル維持（高速リマックス優先）</option>
+                            <option value="high">高画質（CRF 20 / 劣化を最小限に）</option>
+                            <option value="standard" selected>標準バランス（CRF 24 / おすすめ）</option>
+                            <option value="compressed">軽量圧縮（CRF 30 / 容量を大幅削減）</option>
+                        </select>
+                    </div>
+
+                    <!-- 解像度リサイズ設定 -->
+                    <div id="resolution-setting-group" class="space-y-2">
+                        <label for="resolution-select" class="block text-xs font-medium text-slate-400">解像度リサイズ</label>
+                        <select id="resolution-select" class="w-full rounded-xl bg-slate-800 border border-slate-700 text-sm text-white px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="original" selected>オリジナル解像度を維持</option>
+                            <option value="1080">1080p Full HD (高さ 1080px)</option>
+                            <option value="720">720p HD (高さ 720px)</option>
+                            <option value="480">480p SD (高さ 480px / SNS・軽量向け)</option>
+                        </select>
+                    </div>
+
+                    <!-- 変換実行ボタン -->
+                    <div class="pt-2">
+                        <button id="convert-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                            <span id="convert-btn-text">変換を開始する</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 処理ログ折りたたみパネル -->
+                <div class="rounded-2xl bg-studio-panel border border-slate-800 overflow-hidden">
+                    <button id="toggle-log-btn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-colors">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-3.5 h-3.5 text-slate-500"></i>
+                            FFmpeg 処理ログを表示
+                        </span>
+                        <i id="log-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+                    </button>
+                    <div id="log-container" class="hidden border-t border-slate-800 bg-slate-950 p-3">
+                        <pre id="log-output" class="text-[11px] font-mono text-slate-400 max-h-44 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed">待機中...</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右カラム：プレビュー＆進捗・結果パネル (7 cols) -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- 変換前プレビューカード -->
+                <div class="rounded-2xl bg-studio-panel border border-slate-800 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">元ファイル</span>
+                            <h4 id="source-filename" class="text-sm font-medium text-white truncate max-w-[240px] sm:max-w-xs" title="">video.mp4</h4>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-slate-400 font-mono">
+                            <span id="source-ext" class="uppercase px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">MP4</span>
+                            <span id="source-size">0 MB</span>
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center border border-slate-800/80">
+                        <video id="source-video" controls class="w-full h-full object-contain"></video>
+                        <div id="source-no-preview" class="hidden flex-col items-center justify-center text-slate-500 p-6 text-center">
+                            <i data-lucide="file-video" class="w-10 h-10 mb-2 opacity-50"></i>
+                            <p class="text-xs">この拡張子（AVI/MKV等）はブラウザ標準プレイヤーで直接プレビューできませんが、変換処理は問題なく実行できます。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 変換プログレスバー（変換中に表示） -->
+                <div id="progress-card" class="hidden rounded-2xl bg-studio-panel border border-blue-500/30 p-5 space-y-3 shadow-lg shadow-blue-950/20">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-medium text-blue-300 flex items-center gap-2">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                            <span id="progress-status-text">動画をエンコード中...</span>
+                        </span>
+                        <span id="progress-percent" class="font-mono font-bold text-white">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">※ブラウザのタブを閉じずにお待ちください。処理はすべて端末内で行われています。</p>
+                </div>
+
+                <!-- 変換完了・結果カード -->
+                <div id="result-card" class="hidden rounded-2xl bg-gradient-to-b from-emerald-950/30 to-studio-panel border border-emerald-500/40 p-5 space-y-4 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <h4 class="font-semibold text-white text-sm">変換が完了しました</h4>
+                        </div>
+                        <span id="engine-used-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">FFmpeg WASM</span>
+                    </div>
+
+                    <!-- 変換後プレビュー -->
+                    <div id="result-media-wrapper" class="rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center border border-slate-800">
+                        <video id="result-video" controls class="hidden w-full h-full object-contain"></video>
+                        <img id="result-gif" class="hidden max-w-full max-h-full object-contain" alt="変換後GIFプレビュー" />
+                        <div id="result-audio-box" class="hidden flex-col items-center justify-center w-full p-6 gap-4">
+                            <div class="w-14 h-14 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                                <i data-lucide="music" class="w-7 h-7"></i>
+                            </div>
+                            <audio id="result-audio" controls class="w-full max-w-md"></audio>
+                        </div>
+                    </div>
+
+                    <!-- サイズ比較＆ダウンロードボタン -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+                        <div class="space-y-1">
+                            <div class="text-xs text-slate-400">ファイルサイズ比較</div>
+                            <div class="flex items-center gap-2 text-sm font-mono">
+                                <span id="compare-before" class="text-slate-400">0 MB</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-500"></i>
+                                <span id="compare-after" class="font-bold text-white">0 MB</span>
+                                <span id="compare-diff" class="text-xs px-2 py-0.5 rounded-full font-sans font-semibold bg-emerald-500/20 text-emerald-400">-0%</span>
+                            </div>
+                        </div>
+
+                        <a id="download-btn" href="#" download="converted.mp4" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span id="download-btn-text">変換ファイルを保存</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+        <p>LocalMedia Studio — すべてのメディア処理はブラウザのサンドボックス内で完結します。</p>
+    </footer>
+
+    <!-- アプリケーションロジック -->
+    <script type="module">
+        // Lucideアイコン初期化
+        lucide.createIcons();
+
+        // DOM要素の参照
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const uploadSection = document.getElementById('upload-section');
+        const workspaceSection = document.getElementById('workspace-section');
+        const changeFileBtn = document.getElementById('change-file-btn');
+
+        const formatBtns = document.querySelectorAll('.format-btn');
+        const audioSubOptions = document.getElementById('audio-sub-options');
+        const qualitySettingGroup = document.getElementById('quality-setting-group');
+        const resolutionSettingGroup = document.getElementById('resolution-setting-group');
+        const qualitySelect = document.getElementById('quality-select');
+        const resolutionSelect = document.getElementById('resolution-select');
+
+        const convertBtn = document.getElementById('convert-btn');
+        const convertBtnText = document.getElementById('convert-btn-text');
+
+        const sourceFilename = document.getElementById('source-filename');
+        const sourceExt = document.getElementById('source-ext');
+        const sourceSize = document.getElementById('source-size');
+        const sourceVideo = document.getElementById('source-video');
+        const sourceNoPreview = document.getElementById('source-no-preview');
+
+        const progressCard = document.getElementById('progress-card');
+        const progressStatusText = document.getElementById('progress-status-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+
+        const resultCard = document.getElementById('result-card');
+        const resultVideo = document.getElementById('result-video');
+        const resultGif = document.getElementById('result-gif');
+        const resultAudioBox = document.getElementById('result-audio-box');
+        const resultAudio = document.getElementById('result-audio');
+        const compareBefore = document.getElementById('compare-before');
+        const compareAfter = document.getElementById('compare-after');
+        const compareDiff = document.getElementById('compare-diff');
+        const downloadBtn = document.getElementById('download-btn');
+        const downloadBtnText = document.getElementById('download-btn-text');
+        const engineUsedBadge = document.getElementById('engine-used-badge');
+
+        const toggleLogBtn = document.getElementById('toggle-log-btn');
+        const logContainer = document.getElementById('log-container');
+        const logOutput = document.getElementById('log-output');
+        const logChevron = document.getElementById('log-chevron');
+
+        const engineDot = document.getElementById('engine-dot');
+        const engineText = document.getElementById('engine-text');
+
+        // アプリ状態
+        let currentFile = null;
+        let selectedFormat = 'mp4';
+        let ffmpeg = null;
+        let ffmpegLoaded = false;
+        let ffmpegLoadFailed = false;
+        let isConverting = false;
+        let currentResultUrl = null;
+        let currentSourceUrl = null;
+
+        // ログ出力ヘルパー
+        function appendLog(msg) {
+            const time = new Date().toLocaleTimeString('ja-JP', { hour12: false });
+            if (logOutput.textContent === '待機中...') {
+                logOutput.textContent = '';
+            }
+            logOutput.textContent += `[${time}] ${msg}\n`;
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        // エラー表示ヘルパー
+        window.showError = function(title, message) {
+            const banner = document.getElementById('error-banner');
+            document.getElementById('error-title').textContent = title;
+            document.getElementById('error-message').textContent = message;
+            banner.classList.remove('hidden');
+            appendLog(`ERROR: ${title} - ${message}`);
+        };
+
+        window.hideError = function() {
+            document.getElementById('error-banner').classList.add('hidden');
+        };
+
+        // ファイルサイズフォーマット
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // FFmpeg.wasm のロード（シングルコア版・Blob URL経由でCORS/Worker制約を回避）
+        async function initFFmpeg() {
+            try {
+                appendLog('FFmpeg.wasm 変換エンジンの初期化を開始します...');
+                const { FFmpeg } = await import('https://esm.sh/@ffmpeg/ffmpeg@0.12.10');
+                const { toBlobURL } = await import('https://esm.sh/@ffmpeg/util@0.12.1');
+
+                ffmpeg = new FFmpeg();
+
+                ffmpeg.on('log', ({ message }) => {
+                    appendLog(message);
+                });
+
+                ffmpeg.on('progress', ({ progress }) => {
+                    if (isConverting && typeof progress === 'number') {
+                        const pct = Math.min(99, Math.max(0, Math.round(progress * 100)));
+                        updateProgress(pct, 'FFmpegで動画を変換中...');
+                    }
+                });
+
+                const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
+                const coreURL = await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript');
+                const wasmURL = await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm');
+
+                await ffmpeg.load({
+                    coreURL,
+                    wasmURL
+                });
+
+                ffmpegLoaded = true;
+                engineDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                engineText.textContent = 'FFmpeg WASM 準備完了';
+                appendLog('FFmpeg.wasm のロードが完了しました（シングルコア・ローカルモード）。');
+            } catch (err) {
+                console.warn('FFmpeg.wasm load failed, enabling browser native fallback:', err);
+                ffmpegLoadFailed = true;
+                engineDot.className = 'w-2 h-2 rounded-full bg-blue-400';
+                engineText.textContent = 'ブラウザ標準エンジン待機中';
+                appendLog('FFmpeg WASMの外部CDN読み込みが制限されているため、ブラウザ内蔵メディアエンジンを使用します。');
+            }
+        }
+
+        // 起動時にFFmpeg初期化を開始
+        initFFmpeg();
+
+        // ログ開閉トグル
+        toggleLogBtn.addEventListener('click', () => {
+            const isHidden = logContainer.classList.contains('hidden');
+            if (isHidden) {
+                logContainer.classList.remove('hidden');
+                logChevron.style.transform = 'rotate(180deg)';
+            } else {
+                logContainer.classList.add('hidden');
+                logChevron.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // ドラッグ＆ドロップ処理
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('drop-zone-active');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('drop-zone-active');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        changeFileBtn.addEventListener('click', () => {
+            if (isConverting) return;
+            fileInput.value = '';
+            fileInput.click();
+        });
+
+        // ファイル読み込み処理
+        function handleFileSelect(file) {
+            hideError();
+            currentFile = file;
+
+            // 前回のObjectURLを解放
+            if (currentSourceUrl) URL.revokeObjectURL(currentSourceUrl);
+            if (currentResultUrl) {
+                URL.revokeObjectURL(currentResultUrl);
+                currentResultUrl = null;
+            }
+
+            resultCard.classList.add('hidden');
+            progressCard.classList.add('hidden');
+
+            const name = file.name;
+            const extMatch = name.match(/\.([^.]+)$/);
+            const ext = extMatch ? extMatch[1].toLowerCase() : 'unknown';
+
+            sourceFilename.textContent = name;
+            sourceFilename.title = name;
+            sourceExt.textContent = ext.toUpperCase();
+            sourceSize.textContent = formatBytes(file.size);
+
+            currentSourceUrl = URL.createObjectURL(file);
+            sourceVideo.src = currentSourceUrl;
+            sourceVideo.classList.remove('hidden');
+            sourceNoPreview.classList.add('hidden');
+
+            // ブラウザが直接再生できない拡張子（AVI, MKV等）のエラーハンドリング
+            sourceVideo.onerror = () => {
+                sourceVideo.classList.add('hidden');
+                sourceNoPreview.classList.remove('hidden');
+                sourceNoPreview.classList.add('flex');
+            };
+
+            // 入力と同じ拡張子以外をデフォルト選択にする配慮
+            if (ext === 'mp4') {
+                selectFormatButton('webm');
+            } else {
+                selectFormatButton('mp4');
+            }
+
+            uploadSection.classList.add('hidden');
+            workspaceSection.classList.remove('hidden');
+            appendLog(`ファイル読み込み: ${name} (${formatBytes(file.size)})`);
+        }
+
+        // フォーマットボタン選択UI更新
+        function selectFormatButton(fmt) {
+            selectedFormat = fmt;
+            formatBtns.forEach(btn => {
+                if (btn.dataset.format === fmt) {
+                    btn.className = 'format-btn active flex flex-col items-start p-2.5 rounded-xl border border-blue-500 bg-blue-500/15 text-left transition-all';
+                    btn.querySelector('span:first-child').className = 'text-sm font-bold text-white';
+                    btn.querySelector('span:last-child').className = 'text-[11px] text-blue-300';
+                } else {
+                    btn.className = 'format-btn flex flex-col items-start p-2.5 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-left transition-all';
+                    btn.querySelector('span:first-child').className = 'text-sm font-bold text-slate-200';
+                    btn.querySelector('span:last-child').className = 'text-[11px] text-slate-400';
+                }
+            });
+
+            // 音声抽出モード時のUI切り替え
+            if (fmt === 'mp3') {
+                audioSubOptions.classList.remove('hidden');
+                qualitySettingGroup.classList.add('hidden');
+                resolutionSettingGroup.classList.add('hidden');
+            } else {
+                audioSubOptions.classList.add('hidden');
+                qualitySettingGroup.classList.remove('hidden');
+                resolutionSettingGroup.classList.remove('hidden');
+            }
+        }
+
+        formatBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isConverting) return;
+                selectFormatButton(btn.dataset.format);
+            });
+        });
+
+        // 進捗バー更新
+        function updateProgress(percent, text) {
+            progressBar.style.width = `${percent}%`;
+            progressPercent.textContent = `${percent}%`;
+            if (text) progressStatusText.textContent = text;
+        }
+
+        // メイン変換処理
+        convertBtn.addEventListener('click', async () => {
+            if (!currentFile || isConverting) return;
+
+            hideError();
+            isConverting = true;
+            convertBtn.disabled = true;
+            convertBtnText.textContent = '変換処理中...';
+            resultCard.classList.add('hidden');
+            progressCard.classList.remove('hidden');
+            updateProgress(2, '変換の準備をしています...');
+
+            // 実際の出力拡張子を決定
+            let targetExt = selectedFormat;
+            if (selectedFormat === 'mp3') {
+                const audioRadio = document.querySelector('input[name="audio-ext"]:checked');
+                targetExt = audioRadio ? audioRadio.value : 'mp3';
+            }
+
+            const quality = qualitySelect.value;
+            const resolution = resolutionSelect.value;
+
+            try {
+                let outputBlob = null;
+                let usedEngine = 'FFmpeg WASM';
+
+                // FFmpegがロード中なら少し待機
+                if (!ffmpegLoaded && !ffmpegLoadFailed) {
+                    updateProgress(5, 'FFmpegエンジンのロード完了を待機中...');
+                    let waitCount = 0;
+                    while (!ffmpegLoaded && !ffmpegLoadFailed && waitCount < 30) {
+                        await new Promise(r => setTimeout(r, 300));
+                        waitCount++;
+                    }
+                }
+
+                if (ffmpegLoaded && ffmpeg) {
+                    outputBlob = await convertWithFFmpeg(currentFile, targetExt, quality, resolution);
+                    usedEngine = 'FFmpeg WASM (ローカル)';
+                } else {
+                    // フォールバック：ブラウザ内蔵 Canvas + MediaRecorder エンジン
+                    outputBlob = await convertWithBrowserFallback(currentFile, targetExt, quality, resolution);
+                    usedEngine = 'ブラウザ標準メディアエンジン';
+                }
+
+                updateProgress(100, '完了しました！');
+                displayResult(outputBlob, targetExt, usedEngine);
+
+            } catch (err) {
+                console.error(err);
+                showError(
+                    '動画の変換に失敗しました',
+                    err.message || 'ファイルのコーデックが非対応であるか、メモリ不足が発生しました。解像度を下げるか別の出力フォーマットをお試しください。'
+                );
+                progressCard.classList.add('hidden');
+            } finally {
+                isConverting = false;
+                convertBtn.disabled = false;
+                convertBtnText.textContent = '変換を開始する';
+            }
+        });
+
+        // FFmpeg.wasm による変換処理
+        async function convertWithFFmpeg(file, targetExt, quality, resolution) {
+            const inputExtMatch = file.name.match(/\.([^.]+)$/);
+            const inputExt = inputExtMatch ? inputExtMatch[1].toLowerCase() : 'mp4';
+            const inputName = `input.${inputExt}`;
+            const outputName = `output.${targetExt}`;
+
+            appendLog(`FFmpeg仮想ファイルシステムへ書き込み中: ${inputName}`);
+            const arrayBuffer = await file.arrayBuffer();
+            await ffmpeg.writeFile(inputName, new Uint8Array(arrayBuffer));
+
+            const args = ['-i', inputName];
+
+            // 解像度スケーリングフィルター
+            const vfFilters = [];
+            if (resolution !== 'original' && targetExt !== 'mp3' && targetExt !== 'wav') {
+                // 幅はアスペクト比維持で偶数に自動調整 (-2)
+                vfFilters.push(`scale=-2:${resolution}`);
+            }
+
+            // フォーマットごとの引数構築
+            if (targetExt === 'mp3') {
+                args.push('-vn', '-acodec', 'libmp3lame', '-q:a', '2');
+            } else if (targetExt === 'wav') {
+                args.push('-vn', '-acodec', 'pcm_s16le', '-ar', '44100');
+            } else if (targetExt === 'gif') {
+                const gifHeight = resolution === 'original' ? '360' : resolution;
+                args.push('-vf', `fps=12,scale=-2:${gifHeight}:flags=lanczos`);
+            } else if (targetExt === 'webm') {
+                if (vfFilters.length > 0) args.push('-vf', vfFilters.join(','));
+                const crf = quality === 'high' ? '24' : quality === 'compressed' ? '38' : '30';
+                args.push('-c:v', 'libvpx', '-crf', crf, '-b:v', '1M', '-c:a', 'libvorbis');
+            } else {
+                // mp4, mov, avi
+                if (quality === 'original' && resolution === 'original' && (targetExt === 'mp4' || targetExt === 'mov')) {
+                    // 高速ストリームコピーを試行（失敗時は再エンコードへフォールバック）
+                    args.push('-c', 'copy');
+                } else {
+                    if (vfFilters.length > 0) args.push('-vf', vfFilters.join(','));
+                    const crf = quality === 'high' ? '20' : quality === 'compressed' ? '30' : '24';
+                    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', crf, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k');
+                }
+            }
+
+            args.push('-y', outputName);
+            appendLog(`実行コマンド: ffmpeg ${args.join(' ')}`);
+
+            let exitCode = await ffmpeg.exec(args);
+
+            // ストリームコピーで非互換エラーが出た場合は標準エンコードで再試行
+            if (exitCode !== 0 && args.includes('copy')) {
+                appendLog('ダイレクトコピー非対応の組み合わせのため、標準エンコードで再試行します...');
+                const fallbackArgs = ['-i', inputName];
+                if (vfFilters.length > 0) fallbackArgs.push('-vf', vfFilters.join(','));
+                fallbackArgs.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-y', outputName);
+                exitCode = await ffmpeg.exec(fallbackArgs);
+            }
+
+            if (exitCode !== 0) {
+                throw new Error(`FFmpegプロセスがエラーコード(${exitCode})で終了しました。`);
+            }
+
+            const data = await ffmpeg.readFile(outputName);
+
+            // メモリ解放のため仮想ファイルを削除
+            try {
+                await ffmpeg.deleteFile(inputName);
+                await ffmpeg.deleteFile(outputName);
+            } catch (e) {}
+
+            const mimeMap = {
+                mp4: 'video/mp4',
+                webm: 'video/webm',
+                mov: 'video/quicktime',
+                avi: 'video/x-msvideo',
+                gif: 'image/gif',
+                mp3: 'audio/mpeg',
+                wav: 'audio/wav'
+            };
+
+            return new Blob([data.buffer], { type: mimeMap[targetExt] || 'application/octet-stream' });
+        }
+
+        // フォールバック：ブラウザ標準の Canvas + MediaRecorder によるローカル変換
+        async function convertWithBrowserFallback(file, targetExt, quality, resolution) {
+            appendLog('ブラウザ内蔵メディアエンジンで変換を実行します...');
+            if (targetExt === 'gif' || targetExt === 'avi') {
+                throw new Error(`現在FFmpegエンジンがオフラインのため、${targetExt.toUpperCase()}形式への変換はサポートされていません。MP4またはWebMを選択してください。`);
+            }
+
+            return new Promise((resolve, reject) => {
+                const tempVideo = document.createElement('video');
+                tempVideo.src = URL.createObjectURL(file);
+                tempVideo.muted = false;
+                tempVideo.playsInline = true;
+
+                tempVideo.onloadedmetadata = async () => {
+                    const duration = tempVideo.duration;
+                    if (!duration || isNaN(duration)) {
+                        reject(new Error('動画の長さを取得できませんでした。'));
+                        return;
+                    }
+
+                    let targetHeight = tempVideo.videoHeight;
+                    let targetWidth = tempVideo.videoWidth;
+
+                    if (resolution !== 'original' && targetHeight > parseInt(resolution)) {
+                        const ratio = parseInt(resolution) / targetHeight;
+                        targetHeight = parseInt(resolution);
+                        targetWidth = Math.round(targetWidth * ratio);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = targetWidth || 1280;
+                    canvas.height = targetHeight || 720;
+                    const ctx = canvas.getContext('2d');
+
+                    const stream = canvas.captureStream(30);
+                    // 音声トラックの取得試行
+                    try {
+                        const audioCtx = new AudioContext();
+                        const sourceNode = audioCtx.createMediaElementSource(tempVideo);
+                        const destNode = audioCtx.createMediaStreamDestination();
+                        sourceNode.connect(destNode);
+                        destNode.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+                    } catch (e) {
+                        appendLog('音声トラックのキャプチャをスキップしました: ' + e.message);
+                    }
+
+                    const preferredMime = targetExt === 'mp4' && MediaRecorder.isTypeSupported('video/mp4')
+                        ? 'video/mp4'
+                        : 'video/webm;codecs=vp8,opus';
+
+                    const bps = quality === 'high' ? 5000000 : quality === 'compressed' ? 1000000 : 2500000;
+                    const recorder = new MediaRecorder(stream, { mimeType: preferredMime, videoBitsPerSecond: bps });
+                    const chunks = [];
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) chunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        URL.revokeObjectURL(tempVideo.src);
+                        resolve(new Blob(chunks, { type: preferredMime }));
+                    };
+
+                    recorder.start();
+                    tempVideo.play();
+
+                    const drawFrame = () => {
+                        if (tempVideo.paused || tempVideo.ended) {
+                            if (recorder.state === 'recording') recorder.stop();
+                            return;
+                        }
+                        ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+                        const pct = Math.min(99, Math.round((tempVideo.currentTime / duration) * 100));
+                        updateProgress(pct, 'ブラウザエンジンでリアルタイム変換中...');
+                        requestAnimationFrame(drawFrame);
+                    };
+
+                    tempVideo.onended = () => {
+                        if (recorder.state === 'recording') recorder.stop();
+                    };
+
+                    drawFrame();
+                };
+
+                tempVideo.onerror = () => {
+                    reject(new Error('ブラウザがこの入力動画のデコードに対応していません。'));
+                };
+            });
+        }
+
+        // 変換結果の表示処理
+        function displayResult(blob, targetExt, usedEngine) {
+            if (currentResultUrl) URL.revokeObjectURL(currentResultUrl);
+            currentResultUrl = URL.createObjectURL(blob);
+
+            progressCard.classList.add('hidden');
+            resultCard.classList.remove('hidden');
+            engineUsedBadge.textContent = usedEngine;
+
+            // プレビュー表示の切り替え
+            resultVideo.classList.add('hidden');
+            resultGif.classList.add('hidden');
+            resultAudioBox.classList.add('hidden');
+            resultAudioBox.classList.remove('flex');
+
+            if (targetExt === 'gif') {
+                resultGif.src = currentResultUrl;
+                resultGif.classList.remove('hidden');
+            } else if (targetExt === 'mp3' || targetExt === 'wav') {
+                resultAudio.src = currentResultUrl;
+                resultAudioBox.classList.remove('hidden');
+                resultAudioBox.classList.add('flex');
+            } else {
+                resultVideo.src = currentResultUrl;
+                resultVideo.classList.remove('hidden');
+            }
+
+            // ファイルサイズ比較計算
+            const beforeBytes = currentFile.size;
+            const afterBytes = blob.size;
+            compareBefore.textContent = formatBytes(beforeBytes);
+            compareAfter.textContent = formatBytes(afterBytes);
+
+            const diffPct = Math.round(((afterBytes - beforeBytes) / beforeBytes) * 100);
+            if (diffPct < 0) {
+                compareDiff.textContent = `${diffPct}% 削減`;
+                compareDiff.className = 'text-xs px-2 py-0.5 rounded-full font-sans font-semibold bg-emerald-500/20 text-emerald-400';
+            } else if (diffPct > 0) {
+                compareDiff.textContent = `+${diffPct}%`;
+                compareDiff.className = 'text-xs px-2 py-0.5 rounded-full font-sans font-semibold bg-amber-500/20 text-amber-300';
+            } else {
+                compareDiff.textContent = '±0%';
+                compareDiff.className = 'text-xs px-2 py-0.5 rounded-full font-sans font-semibold bg-slate-700 text-slate-300';
+            }
+
+            // ダウンロードリンク設定
+            const baseName = currentFile.name.replace(/\.[^/.]+$/, '');
+            const outputFilename = `${baseName}_converted.${targetExt}`;
+            downloadBtn.href = currentResultUrl;
+            downloadBtn.download = outputFilename;
+            downloadBtnText.textContent = `${outputFilename} を保存`;
+
+            appendLog(`変換完了: ${outputFilename} (${formatBytes(afterBytes)})`);
+        }
+    </script>
+</body>
+</html>

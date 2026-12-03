@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalVidPress - 完全ローカル処理・動画圧縮ツール</title>
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-blue-500 selection:text-white">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- ロゴ & タイトル -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">LocalVidPress</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">ブラウザ完結型・高速動画コンプレッサー</p>
+        </div>
+      </div>
+
+      <!-- 右側：プライバシーバッジ & テーマ切替 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- プライバシー保護バッジ -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>完全ローカル処理・サーバー送信なし</span>
+        </div>
+
+        <!-- ダーク/ライトモード切替ボタン -->
+        <button id="themeToggleBtn" type="button" aria-label="テーマ切り替え" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+          <!-- 太陽アイコン (ダークモード時表示) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- 月アイコン (ライトモード時表示) -->
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ブラウザ非対応アラート（非対応時のみ表示） -->
+    <div id="browserSupportAlert" class="hidden rounded-2xl bg-red-500/10 border border-red-500/30 p-4 text-red-700 dark:text-red-300 flex items-start gap-3">
+      <svg class="w-5 h-5 shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div class="text-sm">
+        <p class="font-bold">お使いのブラウザは動画のローカル再エンコード機能に一部対応していません</p>
+        <p id="browserSupportReason" class="mt-1 opacity-90">最新の Google Chrome、Microsoft Edge、Firefox、または Safari 14.1以降をご利用ください。</p>
+      </div>
+    </div>
+
+    <!-- 通知トースト / メッセージボックス（alert()の代替） -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ステップ1: ドロップゾーン（初期画面） -->
+    <section id="dropZoneSection" class="transition-all duration-300">
+      <div id="dropZone" class="group relative rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 bg-white dark:bg-slate-900/60 p-8 sm:p-14 text-center cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md">
+        <input type="file" id="fileInput" accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/avi,video/*" class="hidden">
+        
+        <div class="mx-auto w-16 h-16 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight mb-2">動画ファイルをここにドラッグ＆ドロップ</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+          MP4, WebM, MOV などの動画ファイルをブラウザ上で直接圧縮します。<br>ファイルが外部サーバーに送信されることは一切ありません。
+        </p>
+
+        <button type="button" id="selectFileBtn" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          動画ファイルを選択する
+        </button>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">MP4 (H.264 / HEVC)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">WebM (VP8 / VP9)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">MOV</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">依存関係ゼロ・高速処理</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ステップ2: ワークスペース（動画読み込み後に表示） -->
+    <section id="workspaceSection" class="hidden space-y-6">
+      
+      <!-- 上部バー：ファイル名＆別の動画を選ぶボタン -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="fileNameDisplay" class="font-semibold text-sm sm:text-base truncate">sample_video.mp4</p>
+            <p id="fileSubInfoDisplay" class="text-xs text-slate-500 dark:text-slate-400">読み込み完了</p>
+          </div>
+        </div>
+
+        <button type="button" id="changeFileBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0">
+          別の動画を選択
+        </button>
+      </div>
+
+      <!-- メイン2カラムグリッド：左＝プレビュー＆メタ情報 / 右＝圧縮設定パネル -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- 左カラム (7 cols): 元動画プレビューと情報 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                元動画プレビュー
+              </span>
+              <span id="originalCodecBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">VIDEO</span>
+            </div>
+            
+            <!-- 動画プレイヤー容器 -->
+            <div class="relative bg-black aspect-video flex items-center justify-center overflow-hidden">
+              <video id="sourceVideo" controls playsinline class="w-full h-full max-h-[420px] object-contain"></video>
+            </div>
+
+            <!-- 元動画メタデータグリッド -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 bg-slate-50/60 dark:bg-slate-900/80">
+              <div class="p-3.5">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">ファイルサイズ</p>
+                <p id="metaSize" class="font-bold text-sm sm:text-base mt-0.5">-- MB</p>
+              </div>
+              <div class="p-3.5">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">解像度</p>
+                <p id="metaResolution" class="font-bold text-sm sm:text-base mt-0.5">-- × --</p>
+              </div>
+              <div class="p-3.5">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">再生時間</p>
+                <p id="metaDuration" class="font-bold text-sm sm:text-base mt-0.5">--:--</p>
+              </div>
+              <div class="p-3.5">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">推定元ビットレート</p>
+                <p id="metaBitrate" class="font-bold text-sm sm:text-base mt-0.5">-- kbps</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 処理速度の補足ノート -->
+          <div class="rounded-2xl bg-blue-500/5 border border-blue-500/20 p-4 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-3">
+            <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="space-y-1 leading-relaxed">
+              <p class="font-semibold text-slate-800 dark:text-slate-100">ローカル再エンコードの仕組みについて</p>
+              <p>ブラウザのハードウェアアクセラレーション対応エンコーダ（MediaRecorder + Canvas / WebAudio）を使用して再圧縮します。音声を維持する場合は動画の再生時間とほぼ同じ処理時間がかかり、ミュート（映像のみ）の場合は高速倍速処理モードが自動的に有効になります。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム (5 cols): 圧縮設定パネル -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              圧縮設定
+            </h3>
+            <span id="supportedFormatLabel" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">形式自動検出</span>
+          </div>
+
+          <!-- 1. 解像度 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="resolutionSelect" class="text-xs font-semibold text-slate-700 dark:text-slate-300">出力解像度</label>
+              <span id="targetResolutionPreview" class="text-xs font-mono text-blue-600 dark:text-blue-400">元のまま</span>
+            </div>
+            <select id="resolutionSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow">
+              <option value="original">元のまま（オリジナル解像度）</option>
+              <option value="1080">1080p (Full HD / 長辺1920px上限)</option>
+              <option value="720" selected>720p (HD / おすすめ・標準)</option>
+              <option value="480">480p (SD / 軽量)</option>
+              <option value="360">360p (超軽量 / モバイル向け)</option>
+            </select>
+          </div>
+
+          <!-- 2. 品質プリセット & ビットレート -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block">映像ビットレート / 品質プリセット</label>
+            <div class="grid grid-cols-2 gap-2" id="qualityPresetGroup">
+              <button type="button" data-preset="high" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-all">
+                <div class="text-xs font-bold">高画質</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">くっきり (約 4,500 kbps)</div>
+              </button>
+              <button type="button" data-preset="balanced" class="preset-btn active text-left p-2.5 rounded-xl border-2 border-blue-500 bg-blue-500/5 transition-all">
+                <div class="text-xs font-bold text-blue-600 dark:text-blue-400">バランス</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">画質と容量の両立 (2,000 kbps)</div>
+              </button>
+              <button type="button" data-preset="light" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-all">
+                <div class="text-xs font-bold">軽量・SNS向け</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">共有・送信に最適 (1,000 kbps)</div>
+              </button>
+              <button type="button" data-preset="custom" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-all">
+                <div class="text-xs font-bold">カスタム指定</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">任意の kbps を指定</div>
+              </button>
+            </div>
+
+            <!-- カスタムビットレート入力エリア -->
+            <div id="customBitrateBox" class="pt-1 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 dark:text-slate-400">映像ビットレート指定:</span>
+                <span class="font-mono font-bold text-blue-600 dark:text-blue-400"><span id="bitrateValueLabel">2000</span> kbps</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" id="bitrateSlider" min="250" max="15000" step="50" value="2000" class="flex-1 accent-blue-600 cursor-pointer">
+                <input type="number" id="bitrateInput" min="100" max="50000" step="50" value="2000" class="w-24 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono text-right focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. フレームレート & 4. 音声設定（2カラム） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- フレームレート -->
+            <div class="space-y-1.5">
+              <label for="fpsSelect" class="text-xs font-semibold text-slate-700 dark:text-slate-300 block">フレームレート</label>
+              <select id="fpsSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="original">元のまま</option>
+                <option value="60">60 fps（滑らか）</option>
+                <option value="30" selected>30 fps（標準）</option>
+                <option value="24">24 fps（映画風）</option>
+                <option value="15">15 fps（超軽量）</option>
+              </select>
+            </div>
+
+            <!-- 音声の有無 -->
+            <div class="space-y-1.5">
+              <label for="audioSelect" class="text-xs font-semibold text-slate-700 dark:text-slate-300 block">音声トラック</label>
+              <select id="audioSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="keep" selected>音声を維持（128kbps）</option>
+                <option value="mute">ミュート（高速倍速圧縮）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5. 出力コンテナ形式 -->
+          <div class="space-y-1.5">
+            <label for="formatSelect" class="text-xs font-semibold text-slate-700 dark:text-slate-300 block">出力フォーマット</label>
+            <select id="formatSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <!-- JS側でブラウザ対応状況に応じて選択肢を動的に構築 -->
+            </select>
+          </div>
+
+          <!-- 推定出力サイズボックス -->
+          <div class="rounded-2xl bg-slate-100 dark:bg-slate-800/90 p-4 flex items-center justify-between border border-slate-200/80 dark:border-slate-700/80">
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">推定出力ファイルサイズ（目安）</p>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="estimatedSizeDisplay" class="text-lg font-bold text-slate-900 dark:text-white">-- MB</span>
+                <span id="estimatedRatioDisplay" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></span>
+              </div>
+            </div>
+            <div class="text-right text-[11px] text-slate-500 dark:text-slate-400">
+              <span id="speedModeBadge" class="inline-block px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-medium">等速エンコード</span>
+            </div>
+          </div>
+
+          <!-- 圧縮開始ボタン -->
+          <button type="button" id="startCompressBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            動画を圧縮する
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ステップ3: 圧縮処理中ビュー（エンコード実行中に表示） -->
+    <section id="processingSection" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg">ローカルで動画を再エンコード中...</h3>
+            <p id="processingSubStatus" class="text-xs text-slate-500 dark:text-slate-400">タブを閉じずにお待ちください（バックグラウンドでは処理速度が低下する場合があります）</p>
+          </div>
+        </div>
+
+        <button type="button" id="cancelCompressBtn" class="px-4 py-2 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 hover:bg-red-100 dark:bg-red-950/50 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-xs sm:text-sm font-semibold transition-colors self-start sm:self-auto">
+          処理をキャンセル
+        </button>
+      </div>
+
+      <!-- リアルタイムプレビューキャンバス & 進捗メトリクス -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <!-- リアルタイム処理フレーム表示 -->
+        <div class="md:col-span-5 bg-black rounded-2xl overflow-hidden aspect-video flex items-center justify-center relative border border-slate-800">
+          <canvas id="previewCanvas" class="w-full h-full object-contain"></canvas>
+          <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-mono backdrop-blur-sm flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+            ENCODING PREVIEW
+          </span>
+        </div>
+
+        <!-- 進捗バー＆時間表示 -->
+        <div class="md:col-span-7 space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-end justify-between">
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">圧縮進捗</span>
+              <span id="progressPercentText" class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+              <div id="progressBarFill" class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">経過時間</p>
+              <p id="elapsedTimeText" class="font-mono font-bold text-sm sm:text-base mt-0.5">00:00</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">残り時間目安</p>
+              <p id="remainingTimeText" class="font-mono font-bold text-sm sm:text-base mt-0.5">計算中...</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">処理速度</p>
+              <p id="processingSpeedText" class="font-mono font-bold text-sm sm:text-base mt-0.5">1.0x</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ステップ4: 圧縮完了後の比較・ダウンロードビュー -->
+    <section id="resultSection" class="hidden space-y-6">
+      <!-- サマリーバナー -->
+      <div class="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              圧縮が完了しました！
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold">ファイルサイズの比較結果</h2>
+            <p id="resultSummaryNote" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">ローカルブラウザ上で安全に再エンコードされました。</p>
+          </div>
+
+          <!-- サイズ比較カード & 削減率バッジ -->
+          <div class="flex flex-wrap items-center gap-3 sm:gap-5 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">元のサイズ</p>
+              <p id="resultOriginalSize" class="text-base sm:text-lg font-bold text-slate-600 dark:text-slate-300 line-through decoration-slate-400">-- MB</p>
+            </div>
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">圧縮後のサイズ</p>
+              <p id="resultCompressedSize" class="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400">-- MB</p>
+            </div>
+            <div id="reductionBadge" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-500/25">
+              -0% 削減
+            </div>
+          </div>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="mt-6 pt-5 border-t border-slate-200/70 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <a id="downloadBtn" href="#" download="compressed_video.webm" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="downloadBtnLabel">圧縮動画をダウンロード</span>
+            </a>
+
+            <button type="button" id="recompressBtn" class="px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-colors">
+              設定を変えて再圧縮
+            </button>
+          </div>
+
+          <button type="button" id="resetAllBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-medium transition-colors">
+            新しい動画を圧縮する
+          </button>
+        </div>
+      </div>
+
+      <!-- 圧縮後動画のプレビュープレイヤー -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            圧縮後動画のプレビュー確認
+          </span>
+          <span id="resultSpecsLabel" class="text-xs font-mono text-slate-500 dark:text-slate-400">-- × -- / --</span>
+        </div>
+        <div class="bg-black aspect-video max-h-[480px] flex items-center justify-center">
+          <video id="compressedVideo" controls playsinline class="w-full h-full max-h-[480px] object-contain"></video>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <p>LocalVidPress — HTML5 Canvas + WebAudio + MediaRecorder API によるクライアントサイド動画圧縮</p>
+      <p class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        通信ゼロ・完全オフライン動作対応
+      </p>
+    </div>
+  </footer>
+
+  <!-- メインアプリケーションロジック -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. DOM要素の参照取得
+      // =========================================================================
+      const els = {
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        browserSupportAlert: document.getElementById('browserSupportAlert'),
+        browserSupportReason: document.getElementById('browserSupportReason'),
+        toastContainer: document.getElementById('toastContainer'),
+
+        // セクション
+        dropZoneSection: document.getElementById('dropZoneSection'),
+        workspaceSection: document.getElementById('workspaceSection'),
+        processingSection: document.getElementById('processingSection'),
+        resultSection: document.getElementById('resultSection'),
+
+        // ドロップゾーン & ファイル入力
+        dropZone: document.getElementById('dropZone'),
+        fileInput: document.getElementById('fileInput'),
+        selectFileBtn: document.getElementById('selectFileBtn'),
+        changeFileBtn: document.getElementById('changeFileBtn'),
+
+        // 元動画情報 & プレビュー
+        fileNameDisplay: document.getElementById('fileNameDisplay'),
+        fileSubInfoDisplay: document.getElementById('fileSubInfoDisplay'),
+        originalCodecBadge: document.getElementById('originalCodecBadge'),
+        sourceVideo: document.getElementById('sourceVideo'),
+        metaSize: document.getElementById('metaSize'),
+        metaResolution: document.getElementById('metaResolution'),
+        metaDuration: document.getElementById('metaDuration'),
+        metaBitrate: document.getElementById('metaBitrate'),
+
+        // 圧縮設定コントロール
+        supportedFormatLabel: document.getElementById('supportedFormatLabel'),
+        resolutionSelect: document.getElementById('resolutionSelect'),
+        targetResolutionPreview: document.getElementById('targetResolutionPreview'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        bitrateSlider: document.getElementById('bitrateSlider'),
+        bitrateInput: document.getElementById('bitrateInput'),
+        bitrateValueLabel: document.getElementById('bitrateValueLabel'),
+        fpsSelect: document.getElementById('fpsSelect'),
+        audioSelect: document.getElementById('audioSelect'),
+        formatSelect: document.getElementById('formatSelect'),
+        estimatedSizeDisplay: document.getElementById('estimatedSizeDisplay'),
+        estimatedRatioDisplay: document.getElementById('estimatedRatioDisplay'),
+        speedModeBadge: document.getElementById('speedModeBadge'),
+        startCompressBtn: document.getElementById('startCompressBtn'),
+
+        // 処理中UI
+        cancelCompressBtn: document.getElementById('cancelCompressBtn'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        progressPercentText: document.getElementById('progressPercentText'),
+        progressBarFill: document.getElementById('progressBarFill'),
+        elapsedTimeText: document.getElementById('elapsedTimeText'),
+        remainingTimeText: document.getElementById('remainingTimeText'),
+        processingSpeedText: document.getElementById('processingSpeedText'),
+        processingSubStatus: document.getElementById('processingSubStatus'),
+
+        // 結果UI
+        resultSummaryNote: document.getElementById('resultSummaryNote'),
+        resultOriginalSize: document.getElementById('resultOriginalSize'),
+        resultCompressedSize: document.getElementById('resultCompressedSize'),
+        reductionBadge: document.getElementById('reductionBadge'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        downloadBtnLabel: document.getElementById('downloadBtnLabel'),
+        recompressBtn: document.getElementById('recompressBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        compressedVideo: document.getElementById('compressedVideo'),
+        resultSpecsLabel: document.getElementById('resultSpecsLabel')
+      };
+
+      // =========================================================================
+      // 2. アプリケーション状態管理
+      // =========================================================================
+      const state = {
+        sourceFile: null,
+        sourceUrl: null,
+        outputUrl: null,
+        videoMeta: {
+          width: 0,
+          height: 0,
+          duration: 0,
+          size: 0,
+          bitrateKbps: 0
+        },
+        supportedFormats: [],
+        isCompressing: false,
+        cancelRequested: false,
+        activeRecorder: null,
+        activeAudioCtx: null,
+        activeStream: null,
+        animationFrameId: null,
+        progressTimerId: null
+      };
+
+      // =========================================================================
+      // 3. ユーティリティ関数
+      // =========================================================================
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const val = bytes / Math.pow(1024, i);
+        return `${val.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+      }
+
+      function formatDuration(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          error: 'bg-red-600 text-white border-red-500'
+        };
+        toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${message}</span>`;
+        els.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+
+      // =========================================================================
+      // 4. ブラウザ対応状況 & 出力コーデック検出
+      // =========================================================================
+      function detectBrowserCapabilities() {
+        const hasMediaRecorder = typeof window.MediaRecorder !== 'undefined';
+        const testCanvas = document.createElement('canvas');
+        const hasCaptureStream = typeof testCanvas.captureStream === 'function';
+
+        if (!hasMediaRecorder || !hasCaptureStream) {
+          els.browserSupportAlert.classList.remove('hidden');
+          els.browserSupportReason.textContent = 'このブラウザは MediaRecorder または Canvas.captureStream() をサポートしていません。Chrome / Edge / Firefox / Safari の最新版をご利用ください。';
+          els.startCompressBtn.disabled = true;
+          els.startCompressBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          return;
+        }
+
+        // 利用可能な動画コンテナ・コーデックを優先度順に検査
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 / AAC) - 高い互換性' },
+          { mime: 'video/mp4', ext: 'mp4', label: 'MP4 (ブラウザ標準) - 高い互換性' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM (VP9 / Opus) - 高圧縮・高画質' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM (VP8 / Opus) - 軽量・高速' },
+          { mime: 'video/webm', ext: 'webm', label: 'WebM (標準)' }
+        ];
+
+        const supported = [];
+        const seenLabels = new Set();
+
+        for (const item of candidates) {
+          try {
+            if (MediaRecorder.isTypeSupported(item.mime) && !seenLabels.has(item.label)) {
+              supported.push(item);
+              seenLabels.add(item.label);
+            }
+          } catch (e) {
+            // 無視して次を検査
+          }
+        }
+
+        if (supported.length === 0) {
+          // フォールバック（空mime指定）
+          supported.push({ mime: '', ext: 'webm', label: 'WebM (ブラウザ自動選択)' });
+        }
+
+        state.supportedFormats = supported;
+        els.formatSelect.innerHTML = '';
+        supported.forEach((fmt, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = fmt.label;
+          els.formatSelect.appendChild(opt);
+        });
+
+        const hasMp4 = supported.some(f => f.ext === 'mp4');
+        els.supportedFormatLabel.textContent = hasMp4 ? 'MP4 / WebM 対応' : 'WebM 対応';
+      }
+
+      // =========================================================================
+      // 5. ダークモード切り替え
+      // =========================================================================
+      els.themeToggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // =========================================================================
+      // 6. ファイル選択・ドラッグ＆ドロップ処理
+      // =========================================================================
+      els.selectFileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.fileInput.click();
+      });
+
+      els.dropZone.addEventListener('click', () => {
+        els.fileInput.click();
+      });
+
+      els.changeFileBtn.addEventListener('click', () => {
+        if (!state.isCompressing) {
+          els.fileInput.click();
+        }
+      });
+
+      els.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleFileSelected(file);
+        els.fileInput.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        els.dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          els.dropZone.classList.add('border-blue-500', 'bg-blue-500/5');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        els.dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          els.dropZone.classList.remove('border-blue-500', 'bg-blue-500/5');
+        });
+      });
+
+      els.dropZone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleFileSelected(file);
+      });
+
+      function handleFileSelected(file) {
+        if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|mkv|avi|m4v)$/i.test(file.name)) {
+          showToast('動画ファイル（MP4, WebM, MOVなど）を選択してください。', 'error');
+          return;
+        }
+
+        // 以前のURLを解放
+        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+        if (state.outputUrl) {
+          URL.revokeObjectURL(state.outputUrl);
+          state.outputUrl = null;
+        }
+
+        state.sourceFile = file;
+        state.sourceUrl = URL.createObjectURL(file);
+
+        // プレビュー動画に読み込み
+        els.sourceVideo.src = state.sourceUrl;
+        els.sourceVideo.load();
+
+        els.sourceVideo.onloadedmetadata = () => {
+          const width = els.sourceVideo.videoWidth || 1280;
+          const height = els.sourceVideo.videoHeight || 720;
+          const duration = els.sourceVideo.duration || 0;
+          const size = file.size;
+          const bitrateKbps = duration > 0 ? Math.round((size * 8) / duration / 1000) : 0;
+
+          state.videoMeta = { width, height, duration, size, bitrateKbps };
+
+          // UIへ反映
+          els.fileNameDisplay.textContent = file.name;
+          els.fileSubInfoDisplay.textContent = `${file.type || '動画ファイル'} • 読み込み完了`;
+          els.originalCodecBadge.textContent = (file.name.split('.').pop() || 'VIDEO').toUpperCase();
+
+          els.metaSize.textContent = formatBytes(size);
+          els.metaResolution.textContent = `${width} × ${height}`;
+          els.metaDuration.textContent = formatDuration(duration);
+          els.metaBitrate.textContent = bitrateKbps > 0 ? `${bitrateKbps.toLocaleString()} kbps` : '不明';
+
+          // 推奨ビットレートの自動調整（元動画より大きくなりすぎないよう配慮）
+          if (bitrateKbps > 0 && bitrateKbps < 2000) {
+            const suggested = Math.max(350, Math.round(bitrateKbps * 0.65 / 50) * 50);
+            setBitrateValue(suggested);
+            setActivePreset('custom');
+          } else {
+            setBitrateValue(2000);
+            setActivePreset('balanced');
+          }
+
+          updateEstimates();
+
+          // セクション切り替え
+          els.dropZoneSection.classList.add('hidden');
+          els.resultSection.classList.add('hidden');
+          els.processingSection.classList.add('hidden');
+          els.workspaceSection.classList.remove('hidden');
+        };
+
+        els.sourceVideo.onerror = () => {
+          showToast('この動画ファイルはブラウザでデコードできない形式の可能性があります。', 'error');
+        };
+      }
+
+      // =========================================================================
+      // 7. 圧縮設定＆推定サイズ計算ロジック
+      // =========================================================================
+      function calculateTargetDimensions() {
+        const { width, height } = state.videoMeta;
+        if (!width || !height) return { width: 1280, height: 720 };
+
+        const resSetting = els.resolutionSelect.value;
+        if (resSetting === 'original') {
+          // 偶数ピクセルに丸める（エンコーダ互換性のため）
+          return {
+            width: width % 2 === 0 ? width : width - 1,
+            height: height % 2 === 0 ? height : height - 1
+          };
+        }
+
+        const targetShortSide = parseInt(resSetting, 10);
+        const isLandscape = width >= height;
+        const origShort = isLandscape ? height : width;
+
+        // 元動画よりアップスケールしない
+        if (origShort <= targetShortSide) {
+          return {
+            width: width % 2 === 0 ? width : width - 1,
+            height: height % 2 === 0 ? height : height - 1
+          };
+        }
+
+        const scale = targetShortSide / origShort;
+        let newW = Math.round(width * scale);
+        let newH = Math.round(height * scale);
+        if (newW % 2 !== 0) newW -= 1;
+        if (newH % 2 !== 0) newH -= 1;
+
+        return { width: Math.max(2, newW), height: Math.max(2, newH) };
+      }
+
+      function setBitrateValue(kbps) {
+        const clamped = Math.max(100, Math.min(50000, Number(kbps) || 2000));
+        els.bitrateSlider.value = Math.min(15000, clamped);
+        els.bitrateInput.value = clamped;
+        els.bitrateValueLabel.textContent = clamped.toLocaleString();
+      }
+
+      function setActivePreset(presetName) {
+        els.presetBtns.forEach(btn => {
+          const isTarget = btn.dataset.preset === presetName;
+          const titleEl = btn.querySelector('div:first-child');
+          if (isTarget) {
+            btn.classList.remove('border', 'border-slate-200', 'dark:border-slate-700');
+            btn.classList.add('border-2', 'border-blue-500', 'bg-blue-500/5');
+            titleEl.classList.add('text-blue-600', 'dark:text-blue-400');
+          } else {
+            btn.classList.remove('border-2', 'border-blue-500', 'bg-blue-500/5');
+            btn.classList.add('border', 'border-slate-200', 'dark:border-slate-700');
+            titleEl.classList.remove('text-blue-600', 'dark:text-blue-400');
+          }
+        });
+      }
+
+      els.presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          setActivePreset(preset);
+          if (preset === 'high') setBitrateValue(4500);
+          else if (preset === 'balanced') setBitrateValue(2000);
+          else if (preset === 'light') setBitrateValue(1000);
+          updateEstimates();
+        });
+      });
+
+      els.bitrateSlider.addEventListener('input', () => {
+        setBitrateValue(els.bitrateSlider.value);
+        setActivePreset('custom');
+        updateEstimates();
+      });
+
+      els.bitrateInput.addEventListener('input', () => {
+        setBitrateValue(els.bitrateInput.value);
+        setActivePreset('custom');
+        updateEstimates();
+      });
+
+      [els.resolutionSelect, els.fpsSelect, els.audioSelect, els.formatSelect].forEach(el => {
+        el.addEventListener('change', updateEstimates);
+      });
+
+      function updateEstimates() {
+        const dims = calculateTargetDimensions();
+        els.targetResolutionPreview.textContent = `${dims.width} × ${dims.height}`;
+
+        const videoKbps = parseInt(els.bitrateInput.value, 10) || 2000;
+        const keepAudio = els.audioSelect.value === 'keep';
+        const audioKbps = keepAudio ? 128 : 0;
+        const totalKbps = videoKbps + audioKbps;
+
+        // 処理モード表示の更新
+        if (keepAudio) {
+          els.speedModeBadge.textContent = '1.0x 等速エンコード（音声同期）';
+        } else {
+          els.speedModeBadge.textContent = '高速倍速モード（ミュート）';
+        }
+
+        const duration = state.videoMeta.duration || 0;
+        const origSize = state.videoMeta.size || 0;
+        if (duration > 0) {
+          // 推定バイト数 = (kbps * 1000 / 8) * 秒数 * コンテナオーバーヘッド(約1.03)
+          const estBytes = ((totalKbps * 1000) / 8) * duration * 1.03;
+          els.estimatedSizeDisplay.textContent = `約 ${formatBytes(estBytes)}`;
+
+          if (origSize > 0) {
+            const diffPercent = Math.round((1 - estBytes / origSize) * 100);
+            if (diffPercent > 0) {
+              els.estimatedRatioDisplay.textContent = `約 ${diffPercent}% 削減見込み`;
+              els.estimatedRatioDisplay.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+            } else {
+              els.estimatedRatioDisplay.textContent = `元より大きくなる可能性`;
+              els.estimatedRatioDisplay.className = 'text-xs font-semibold text-amber-600 dark:text-amber-400';
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 8. コア動画圧縮エンジン（Canvas + AudioContext + MediaRecorder）
+      // =========================================================================
+      els.startCompressBtn.addEventListener('click', startCompression);
+      els.cancelCompressBtn.addEventListener('click', cancelCompression);
+
+      function cleanupEncodingResources(hiddenVideo) {
+        if (state.animationFrameId) {
+          cancelAnimationFrame(state.animationFrameId);
+          state.animationFrameId = null;
+        }
+        if (state.progressTimerId) {
+          clearInterval(state.progressTimerId);
+          state.progressTimerId = null;
+        }
+        if (state.activeStream) {
+          state.activeStream.getTracks().forEach(track => track.stop());
+          state.activeStream = null;
+        }
+        if (state.activeAudioCtx) {
+          state.activeAudioCtx.close().catch(() => {});
+          state.activeAudioCtx = null;
+        }
+        if (hiddenVideo) {
+          hiddenVideo.pause();
+          hiddenVideo.removeAttribute('src');
+          hiddenVideo.load();
+        }
+        state.isCompressing = false;
+        state.activeRecorder = null;
+      }
+
+      function cancelCompression() {
+        if (!state.isCompressing) return;
+        state.cancelRequested = true;
+        if (state.activeRecorder && state.activeRecorder.state !== 'inactive') {
+          try {
+            state.activeRecorder.stop();
+          } catch (e) {}
+        }
+        showToast('動画の圧縮処理をキャンセルしました。', 'warning');
+      }
+
+      async function startCompression() {
+        if (state.isCompressing || !state.sourceUrl) return;
+
+        // プレビュー再生中なら停止
+        els.sourceVideo.pause();
+
+        state.isCompressing = true;
+        state.cancelRequested = false;
+
+        // UIを処理中画面へ切り替え
+        els.workspaceSection.classList.add('hidden');
+        els.resultSection.classList.add('hidden');
+        els.processingSection.classList.remove('hidden');
+
+        els.progressPercentText.textContent = '0%';
+        els.progressBarFill.style.width = '0%';
+        els.elapsedTimeText.textContent = '00:00';
+        els.remainingTimeText.textContent = '計算中...';
+
+        const targetDims = calculateTargetDimensions();
+        const videoBitrateBps = (parseInt(els.bitrateInput.value, 10) || 2000) * 1000;
+        const fpsChoice = els.fpsSelect.value;
+        const targetFps = fpsChoice === 'original' ? 30 : parseInt(fpsChoice, 10);
+        const keepAudio = els.audioSelect.value === 'keep';
+        const formatObj = state.supportedFormats[parseInt(els.formatSelect.value, 10)] || state.supportedFormats[0];
+
+        // 処理専用ビデオ要素の生成
+        const procVideo = document.createElement('video');
+        procVideo.src = state.sourceUrl;
+        procVideo.playsInline = true;
+        procVideo.crossOrigin = 'anonymous';
+        procVideo.preload = 'auto';
+
+        // ミュート時は高速倍速再生を試みる（ブラウザのデコード限界に応じて最大2.5倍速）
+        const playbackRate = keepAudio ? 1.0 : 2.0;
+        els.processingSpeedText.textContent = `${playbackRate.toFixed(1)}x`;
+        els.processingSubStatus.textContent = keepAudio
+          ? '音声を同期しながら再エンコードしています。完了までお待ちください。'
+          : 'ミュート設定のため高速倍速モードで再エンコードしています。';
+
+        try {
+          await new Promise((resolve, reject) => {
+            procVideo.onloadeddata = () => resolve();
+            procVideo.onerror = () => reject(new Error('動画データの読み込みに失敗しました。'));
+          });
+
+          // 描画用キャンバス設定（プレビュー兼キャプチャソース）
+          const canvas = els.previewCanvas;
+          canvas.width = targetDims.width;
+          canvas.height = targetDims.height;
+          const ctx = canvas.getContext('2d', { alpha: false });
+
+          // Canvasストリーム取得
+          const canvasStream = canvas.captureStream(targetFps);
+          const combinedTracks = [...canvasStream.getVideoTracks()];
+
+          // 音声トラックの接続（AudioContext経由でスピーカー出力せずにストリーム抽出）
+          if (keepAudio) {
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              const audioCtx = new AudioCtx();
+              if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+              }
+              const sourceNode = audioCtx.createMediaElementSource(procVideo);
+              const destNode = audioCtx.createMediaStreamDestination();
+              sourceNode.connect(destNode);
+              // スピーカー(audioCtx.destination)には接続しないため、圧縮中に音は鳴らない
+
+              const audioTracks = destNode.stream.getAudioTracks();
+              if (audioTracks.length > 0) {
+                combinedTracks.push(...audioTracks);
+              }
+              state.activeAudioCtx = audioCtx;
+            } catch (audioErr) {
+              console.warn('音声トラックのキャプチャをスキップしました:', audioErr);
+              procVideo.muted = true;
+            }
+          } else {
+            procVideo.muted = true;
+          }
+
+          const finalStream = new MediaStream(combinedTracks);
+          state.activeStream = finalStream;
+
+          // MediaRecorder 初期化
+          const recorderOptions = {
+            videoBitsPerSecond: videoBitrateBps,
+            audioBitsPerSecond: keepAudio ? 128000 : undefined
+          };
+          if (formatObj.mime) {
+            recorderOptions.mimeType = formatObj.mime;
+          }
+
+          let recorder;
+          try {
+            recorder = new MediaRecorder(finalStream, recorderOptions);
+          } catch (recErr) {
+            // オプション指定で失敗した場合は最小限のオプションで再試行
+            recorder = new MediaRecorder(finalStream, { videoBitsPerSecond: videoBitrateBps });
+          }
+
+          state.activeRecorder = recorder;
+          const chunks = [];
+
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) {
+              chunks.push(e.data);
+            }
+          };
+
+          const recordingStoppedPromise = new Promise((resolve) => {
+            recorder.onstop = () => resolve();
+          });
+
+          // 録画と動画再生を開始
+          procVideo.playbackRate = playbackRate;
+          recorder.start(250); // 250msごとにチャンク収集
+          await procVideo.play();
+
+          const startTimeMs = performance.now();
+          const totalDuration = procVideo.duration || state.videoMeta.duration || 1;
+
+          // フレーム描画ループ
+          const renderFrame = () => {
+            if (state.cancelRequested || procVideo.paused || procVideo.ended) {
+              return;
+            }
+            ctx.drawImage(procVideo, 0, 0, canvas.width, canvas.height);
+            state.animationFrameId = requestAnimationFrame(renderFrame);
+          };
+          renderFrame();
+
+          // 進捗モニタリングタイマー
+          state.progressTimerId = setInterval(() => {
+            if (!state.isCompressing) return;
+
+            const current = procVideo.currentTime || 0;
+            const ratio = Math.min(1, Math.max(0, current / totalDuration));
+            const percent = Math.min(99, Math.round(ratio * 100));
+
+            els.progressPercentText.textContent = `${percent}%`;
+            els.progressBarFill.style.width = `${percent}%`;
+
+            const elapsedSec = (performance.now() - startTimeMs) / 1000;
+            els.elapsedTimeText.textContent = formatDuration(elapsedSec);
+
+            if (ratio > 0.03) {
+              const totalEstSec = elapsedSec / ratio;
+              const remSec = Math.max(0, totalEstSec - elapsedSec);
+              els.remainingTimeText.textContent = formatDuration(remSec);
+            }
+          }, 200);
+
+          // 再生終了またはキャンセル待機
+          await new Promise((resolve) => {
+            procVideo.onended = () => {
+              // 最終フレームを描画して確実に記録させる
+              ctx.drawImage(procVideo, 0, 0, canvas.width, canvas.height);
+              resolve();
+            };
+            const checkCancelInterval = setInterval(() => {
+              if (state.cancelRequested) {
+                clearInterval(checkCancelInterval);
+                resolve();
+              }
+            }, 100);
+          });
+
+          // エンコード停止
+          if (recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+          await recordingStoppedPromise;
+
+          const wasCancelled = state.cancelRequested;
+          cleanupEncodingResources(procVideo);
+
+          if (wasCancelled) {
+            els.processingSection.classList.add('hidden');
+            els.workspaceSection.classList.remove('hidden');
+            return;
+          }
+
+          // 完了処理
+          els.progressPercentText.textContent = '100%';
+          els.progressBarFill.style.width = '100%';
+
+          const outputMime = recorder.mimeType || formatObj.mime || 'video/webm';
+          const outputBlob = new Blob(chunks, { type: outputMime });
+
+          if (outputBlob.size === 0) {
+            throw new Error('出力ファイルサイズが0バイトになりました。別のフォーマットをお試しください。');
+          }
+
+          displayResult(outputBlob, formatObj.ext, targetDims, videoBitrateBps / 1000);
+
+        } catch (err) {
+          console.error('Compression error:', err);
+          cleanupEncodingResources(procVideo);
+          els.processingSection.classList.add('hidden');
+          els.workspaceSection.classList.remove('hidden');
+          showToast(`圧縮中にエラーが発生しました: ${err.message}`, 'error');
+        }
+      }
+
+      // =========================================================================
+      // 9. 結果表示・比較ビュー・ダウンロード処理
+      // =========================================================================
+      function displayResult(blob, ext, dims, bitrateKbps) {
+        if (state.outputUrl) {
+          URL.revokeObjectURL(state.outputUrl);
+        }
+        state.outputUrl = URL.createObjectURL(blob);
+
+        const origSize = state.videoMeta.size;
+        const newSize = blob.size;
+        const savedBytes = origSize - newSize;
+        const reductionPercent = origSize > 0 ? Math.round((savedBytes / origSize) * 100) : 0;
+
+        els.resultOriginalSize.textContent = formatBytes(origSize);
+        els.resultCompressedSize.textContent = formatBytes(newSize);
+
+        if (reductionPercent > 0) {
+          els.reductionBadge.textContent = `-${reductionPercent}% 削減`;
+          els.reductionBadge.className = 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-500/25';
+          els.resultSummaryNote.textContent = `${formatBytes(savedBytes)} の容量を節約しました！`;
+        } else {
+          const increasePercent = Math.abs(reductionPercent);
+          els.reductionBadge.textContent = `+${increasePercent}% 増加`;
+          els.reductionBadge.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-white font-extrabold text-sm sm:text-base shadow-md shadow-amber-500/25';
+          els.resultSummaryNote.textContent = 'ビットレート設定が高いため元ファイルより大きくなりました。ビットレートを下げて再圧縮できます。';
+        }
+
+        // ダウンロードファイル名の生成
+        const origName = state.sourceFile ? state.sourceFile.name.replace(/\.[^/.]+$/, '') : 'video';
+        const actualExt = blob.type.includes('mp4') ? 'mp4' : ext;
+        const downloadFilename = `${origName}_compressed.${actualExt}`;
+
+        els.downloadBtn.href = state.outputUrl;
+        els.downloadBtn.download = downloadFilename;
+        els.downloadBtnLabel.textContent = `ダウンロード (.${actualExt.toUpperCase()})`;
+
+        els.resultSpecsLabel.textContent = `${dims.width} × ${dims.height} / ${bitrateKbps.toLocaleString()} kbps / ${actualExt.toUpperCase()}`;
+
+        // 圧縮後プレイヤーにセット
+        els.compressedVideo.src = state.outputUrl;
+        els.compressedVideo.load();
+
+        // 画面遷移
+        els.processingSection.classList.add('hidden');
+        els.resultSection.classList.remove('hidden');
+        showToast('動画の圧縮が完了しました！', 'success');
+      }
+
+      // 設定を変えて再圧縮ボタン
+      els.recompressBtn.addEventListener('click', () => {
+        els.compressedVideo.pause();
+        els.resultSection.classList.add('hidden');
+        els.workspaceSection.classList.remove('hidden');
+      });
+
+      // 新しい動画を圧縮するボタン
+      els.resetAllBtn.addEventListener('click', () => {
+        els.compressedVideo.pause();
+        els.sourceVideo.pause();
+        if (state.sourceUrl) {
+          URL.revokeObjectURL(state.sourceUrl);
+          state.sourceUrl = null;
+        }
+        if (state.outputUrl) {
+          URL.revokeObjectURL(state.outputUrl);
+          state.outputUrl = null;
+        }
+        state.sourceFile = null;
+        els.resultSection.classList.add('hidden');
+        els.workspaceSection.classList.add('hidden');
+        els.dropZoneSection.classList.remove('hidden');
+      });
+
+      // =========================================================================
+      // 10. 初期化実行
+      // =========================================================================
+      detectBrowserCapabilities();
+    })();
+  </script>
+</body>
+</html>
