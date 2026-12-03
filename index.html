@@ -243,142 +243,187 @@
             </div>
         </section>
 
-        <!-- ==================== 03. WORKS / PROJECTS SECTION ==================== -->
+<!-- ==================== 03. WORKS / PROJECTS SECTION ==================== -->
         <section id="works" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-t border-white/10">
             <div class="max-w-6xl mx-auto">
                 <!-- Header + Filter Tabs -->
                 <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
                     <div>
                         <p class="font-mono text-xs sm:text-sm text-fuchsia-400 tracking-widest mb-2" id="works-tag">// 03. SELECTED ARCHIVES</p>
-                        <h2 class="text-3xl sm:text-5xl font-black tracking-tight">FEATURED <span class="text-slate-500 font-light">WORKS</span></h2>
+                        <h2 class="text-3xl sm:text-5xl font-black tracking-tight">MY <span class="text-slate-500 font-light">PRODUCTS</span></h2>
                     </div>
 
                     <!-- Category Filter Buttons -->
                     <div class="flex flex-wrap gap-2 font-mono text-xs">
-                        <button onclick="filterWorks('all')" class="filter-btn active px-4 py-2 rounded-xl bg-cyan-400 text-black font-bold transition" data-filter="all">ALL [04]</button>
-                        <button onclick="filterWorks('web')" class="filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition" data-filter="web">WEB APP</button>
-                        <button onclick="filterWorks('creative')" class="filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition" data-filter="creative">CREATIVE</button>
+                        <button onclick="filterWorks('all')" class="filter-btn active px-4 py-2 rounded-xl bg-cyan-400 text-black font-bold transition" data-filter="all">ALL [05]</button>
+                        <button onclick="filterWorks('media')" class="filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition" data-filter="media">VIDEO TOOLS</button>
+                        <button onclick="filterWorks('bali')" class="filter-btn px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 hover:bg-white/10 transition" data-filter="bali">BALI PROJECT</button>
                     </div>
                 </div>
 
                 <!-- Interactive 3D Tilt Project Cards Grid -->
                 <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                     
-                    <!-- Project Card 1 -->
-                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-cyan-400/60" data-category="web">
+                    <!-- Project Card 1: バリ島 ゴミ銀行 (目玉プロジェクトとして最初に配置！) -->
+                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-emerald-400/60 md:col-span-2" data-category="bali">
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="relative h-60 md:h-auto md:col-span-6 overflow-hidden bg-slate-900">
+                                <!-- ★画像変更箇所: src="実際の画像パス" に書き換え -->
+                                <img src="src/bali.png" alt="Bali Waste Bank" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-emerald-400/40 font-mono text-xs text-emerald-400">
+                                    #01 // BALI × SUSTAINABILITY
+                                </div>
+                            </div>
+                            <div class="p-6 sm:p-8 md:col-span-6 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-3">
+                                        Bali Waste Bank (バリ島ゴミ銀行)
+                                    </h3>
+                                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                                        バリ島の環境問題にテクノロジーで挑む「ゴミ銀行（Bank Sampah）」プラットフォーム。資源ゴミの回収・ポイント化・地域循環をWebの仕組みでスマートに管理し、現地コミュニティの持続可能なエコシステム構築を目指しています。
+                                    </p>
+                                </div>
+                                <div class="pt-4 flex items-center justify-between border-t border-white/10">
+                                    <div class="flex flex-wrap gap-2 font-mono text-[11px] text-emerald-300">
+                                        <span>#Bali</span>
+                                        <span>#WasteBank</span>
+                                        <span>#SocialGood</span>
+                                    </div>
+                                    <!-- ★リンク変更箇所: 第3引数のURLを書き換え -->
+                                    <button onclick="openProjectModal('Bali Waste Bank (バリ島ゴミ銀行)', 'バリ島の環境問題にテクノロジーで挑むゴミ銀行プラットフォーム。回収量の記録やインセンティブ管理をWeb上で完結させ、地域のクリーン化と経済循環を両立させるプロジェクトです。', 'https://bali.yamachin.website')" class="px-4 py-2 rounded-lg bg-emerald-400 text-black hover:bg-emerald-300 font-mono text-xs font-extrabold transition flex items-center gap-1.5">
+                                        <span>VISIT SITE</span>
+                                        <i class="fa-solid fa-up-right-from-square"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project Card 2: 動画トリミング (ローカル処理) -->
+                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-cyan-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <img src="https://placehold.co/800x500/0b1120/00f0ff?text=NEON+SYNTH+DASHBOARD" alt="Neon Synth Dashboard" onerror="this.src='https://placehold.co/800x500/111827/38bdf8?text=PROJECT+01'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <!-- ★画像変更箇所 -->
+                                <img src="https://placehold.co/800x500/0b1120/00f0ff?text=LOCAL+VIDEO+TRIMMER" alt="動画トリミングツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-cyan-400">
-                                    #01 // WEB APP
+                                    #02 // 100% LOCAL PROCESSING
                                 </div>
                             </div>
                             <div class="p-6">
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-cyan-400 transition-colors mb-2">
-                                    Cyber Dashboard UI
+                                    Local Video Trimmer (動画トリミング)
                                 </h3>
                                 <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                                    リアルタイムのデータビジュアライゼーションとグラスモーフィズムを融合させた次世代管理画面プロトタイプ。
+                                    サーバーへのアップロード不要！ブラウザ上のローカル処理だけで動画を爆速カット＆トリミングできるプライバシー重視のWebツール。
                                 </p>
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/10">
                             <div class="flex gap-2 font-mono text-[11px] text-slate-400">
-                                <span>#Tailwind</span>
-                                <span>#ChartJS</span>
+                                <span>#LocalOnly</span>
+                                <span>#NoUpload</span>
+                                <span>#FFmpegWasm</span>
                             </div>
-                            <button onclick="openProjectModal('Cyber Dashboard UI', 'リアルタイムのデータビジュアライゼーションとグラスモーフィズムを融合させた次世代管理画面プロトタイプ。高速なレスポンスと直感的なキーボードショートカットを搭載しています。', 'https://yamachin.website')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>DETAILS</span>
+                            <!-- ★リンク変更箇所 -->
+                            <button onclick="openProjectModal('Local Video Trimmer', '動画を外部サーバーに一切送信せず、お使いの端末（ブラウザ内）だけで完結してトリミングできるツールです。大容量動画でも待ち時間ゼロで安全に編集できます。', '/a/localvideotrimmer.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-cyan-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
+                                <span>OPEN</span>
                                 <i class="fa-solid fa-up-right-from-square"></i>
                             </button>
                         </div>
                     </article>
 
-                    <!-- Project Card 2 -->
-                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-fuchsia-400/60" data-category="creative">
+                    <!-- Project Card 3: 動画圧縮 (ローカル処理) -->
+                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-fuchsia-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <img src="https://placehold.co/800x500/180824/f472b6?text=PARTICLE+AUDIO+VISUALIZER" alt="Particle Audio Visualizer" onerror="this.src='https://placehold.co/800x500/111827/f472b6?text=PROJECT+02'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <!-- ★画像変更箇所 -->
+                                <img src="https://placehold.co/800x500/180824/f472b6?text=LOCAL+VIDEO+COMPRESSOR" alt="動画圧縮ツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-fuchsia-400">
-                                    #02 // CREATIVE
+                                    #03 // 100% LOCAL PROCESSING
                                 </div>
                             </div>
                             <div class="p-6">
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-fuchsia-400 transition-colors mb-2">
-                                    Sonic Particle Engine
+                                    Local Video Compressor (動画圧縮)
                                 </h3>
                                 <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                                    音楽のビートと周波数に反応して数千のパーティクルが幾何学模様を描くインタラクティブ・ビジュアライザー。←何言ってるかわかんない
+                                    画質を保ったままファイルサイズを劇的に軽量化。すべて端末内のローカル環境で処理されるため、通信制限や情報漏洩の心配なし。
                                 </p>
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/10">
                             <div class="flex gap-2 font-mono text-[11px] text-slate-400">
-                                <span>#Canvas2D</span>
-                                <span>#WebAudio</span>
+                                <span>#Compression</span>
+                                <span>#BrowserSide</span>
                             </div>
-                            <button onclick="openProjectModal('Sonic Particle Engine', '音楽のビートと周波数に反応して数千のパーティクルが幾何学模様を描くインタラクティブ・ビジュアライザー。ブラウザだけで60fpsの滑らかな描画を実現。', 'https://yamachin.website')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-fuchsia-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>DETAILS</span>
+                            <!-- ★リンク変更箇所 -->
+                            <button onclick="openProjectModal('Local Video Compressor', 'DiscordやSNSの容量制限に引っかかる動画をブラウザだけでサクッと圧縮。サーバー通信を行わない完全ローカル処理設計です。', '/i/localvidpress.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-fuchsia-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
+                                <span>OPEN</span>
                                 <i class="fa-solid fa-up-right-from-square"></i>
                             </button>
                         </div>
                     </article>
 
-                    <!-- Project Card 3 -->
-                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-emerald-400/60" data-category="web">
+                    <!-- Project Card 4: 動画拡張子変換 (ローカル処理) -->
+                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-amber-400/60" data-category="media">
                         <div>
                             <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <img src="https://placehold.co/800x500/062019/34d399?text=MINIMAL+MARKDOWN+NOTES" alt="Minimal Markdown Notes" onerror="this.src='https://placehold.co/800x500/111827/34d399?text=PROJECT+03'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-emerald-400">
-                                    #03 // WEB APP
-                                </div>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-emerald-400 transition-colors mb-2">
-                                    HyperNote CLI Web
-                                </h3>
-                                <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                                    ターミナル感覚で爆速でメモが取れる開発者向けローカルファースト・ノートアプリケーション。
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/10">
-                            <div class="flex gap-2 font-mono text-[11px] text-slate-400">
-                                <span>#TypeScript</span>
-                                <span>#LocalStorage</span>
-                            </div>
-                            <button onclick="openProjectModal('HyperNote CLI Web', 'ターミナル感覚で爆速でメモが取れる開発者向けローカルファースト・ノートアプリケーション。Markdownのリアルタイムプレビューとタグ検索に対応。', 'https://yamachin.website')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-emerald-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>DETAILS</span>
-                                <i class="fa-solid fa-up-right-from-square"></i>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- Project Card 4 -->
-                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-amber-400/60" data-category="creative">
-                        <div>
-                            <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
-                                <img src="https://placehold.co/800x500/221606/fbbf24?text=YAMACHIN+DESIGN+SYSTEM" alt="yamachin Design System" onerror="this.src='https://placehold.co/800x500/111827/fbbf24?text=PROJECT+04'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <!-- ★画像変更箇所 -->
+                                <img src="https://placehold.co/800x500/221606/fbbf24?text=LOCAL+FORMAT+CONVERTER" alt="動画拡張子変換ツール" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-amber-400">
-                                    #04 // CREATIVE
+                                    #04 // 100% LOCAL PROCESSING
                                 </div>
                             </div>
                             <div class="p-6">
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-amber-400 transition-colors mb-2">
-                                    yamachin.website v2
+                                    Local Format Converter (拡張子変換)
                                 </h3>
                                 <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                                    ネオ・ブルータリズムとサイバーパンクを掛け合わせた、このポートフォリオサイト自体のデザインシステム。
+                                    MP4・MOV・WEBM・AVIなどの動画フォーマットをブラウザ内で相互変換。怪しい海外サイトに動画をアップしたくない人のための安全コンバーター。
                                 </p>
                             </div>
                         </div>
                         <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/10">
                             <div class="flex gap-2 font-mono text-[11px] text-slate-400">
-                                <span>#NeoBrutalism</span>
-                                <span>#Interactive</span>
+                                <span>#MP4</span>
+                                <span>#WEBM</span>
+                                <span>#MOV</span>
                             </div>
-                            <button onclick="openProjectModal('yamachin.website v2', 'ネオ・ブルータリズムとサイバーパンクを掛け合わせた、このポートフォリオサイト自体のデザインシステム。3種類のテーマ切替や3Dチルトカードを備えています。', 'https://yamachin.website')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
-                                <span>DETAILS</span>
+                            <!-- ★リンク変更箇所 -->
+                            <button onclick="openProjectModal('Local Format Converter', '各種動画ファイルの拡張子をブラウザ上のローカル処理のみで変換。完全無料・登録不要・アップロード不要で動作します。', '/u/localmediastudio.html')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-amber-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
+                                <span>OPEN</span>
+                                <i class="fa-solid fa-up-right-from-square"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Project Card 5: Media Downloader -->
+                    <article class="work-item tilt-card group rounded-2xl bg-white/[0.03] border border-white/15 overflow-hidden backdrop-blur-xl flex flex-col justify-between transition-all hover:border-rose-400/60" data-category="media">
+                        <div>
+                            <div class="relative h-52 sm:h-60 overflow-hidden bg-slate-900">
+                                <!-- ★画像変更箇所 -->
+                                <img src="https://placehold.co/800x500/240912/fb7185?text=STREAM+SAVER+UTILITY" alt="YouTube Downloader" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-xs text-rose-400">
+                                    #05 // WEB UTILITY
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-rose-400 transition-colors mb-2">
+                                    YouTube Downloader
+                                </h3>
+                                <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                                    URLを入力するだけでシンプルに動画を保存できる自作ダウンローダー。広告だらけのサイトに疲れた自分用に開発した快適UIツール。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6 pt-2 flex items-center justify-between border-t border-white/10">
+                            <div class="flex gap-2 font-mono text-[11px] text-slate-400">
+                                <span>#CleanUI</span>
+                                <span>#FastFetch</span>
+                            </div>
+                            <!-- ★リンク変更箇所 -->
+                            <button onclick="openProjectModal('YouTube Downloader', '広告やポップアップのないミニマルなUIで動作する自作の保存ユーティリティです。', 'https://ダウンローダーのURL')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-rose-400 hover:text-black font-mono text-xs font-bold transition flex items-center gap-1.5">
+                                <span>OPEN</span>
                                 <i class="fa-solid fa-up-right-from-square"></i>
                             </button>
                         </div>
