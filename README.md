@@ -1,3 +1,3 @@
 # homepage
 # みたらわかるでしょホームページ
-[ホームページ](yamachin.website)
+[ホームページ](http://yamachin.website)
