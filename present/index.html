@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>サプライズ・プレゼントボックス</title>
+<style>
+  :root {
+    --box-color: #e63946;
+    --box-dark: #c1121f;
+    --ribbon-color: #ffb703;
+    --ribbon-light: #ffd166;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #2b2d42 0%, #11121c 100%);
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 紙吹雪用キャンバス */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* コントロールUI（プレゼン中に目立たないように半透明） */
+  .controls {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 100;
+    display: flex;
+    gap: 8px;
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+  .controls:hover, .controls:active {
+    opacity: 1;
+  }
+
+  .btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+  }
+  .btn.active {
+    background: var(--ribbon-color);
+    color: #000;
+    font-weight: bold;
+    border-color: var(--ribbon-color);
+  }
+
+  /* センサー許可ボタン（iOS対策） */
+  #sensor-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background: rgba(255, 183, 3, 0.9);
+    color: #000;
+    font-weight: bold;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+
+  /* プレゼントボックス全体 */
+  .stage {
+    position: relative;
+    width: 80vmin;
+    height: 80vmin;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .gift-container {
+    position: relative;
+    width: 65vmin;
+    height: 65vmin;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  /* 揺れアニメーション */
+  @keyframes shake {
+    0% { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-6deg) scale(1.03); }
+    40% { transform: rotate(6deg) scale(1.03); }
+    60% { transform: rotate(-5deg) scale(1.02); }
+    80% { transform: rotate(5deg) scale(1.02); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  .shaking {
+    animation: shake 0.4s ease-in-out;
+  }
+
+  /* ボックス本体（下半分） */
+  .box-body {
+    position: absolute;
+    bottom: 0;
+    left: 5%;
+    width: 90%;
+    height: 68%;
+    background: linear-gradient(135deg, var(--box-color), var(--box-dark));
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.7);
+    z-index: 10;
+    overflow: hidden;
+  }
+  /* 本体の縦リボン */
+  .box-body::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ribbon-color), var(--ribbon-light), var(--ribbon-color));
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+
+  /* ボックスの蓋（上半分） */
+  .box-lid {
+    position: absolute;
+    top: 16%;
+    left: 0;
+    width: 100%;
+    height: 18%;
+    background: linear-gradient(135deg, #ff4d5a, var(--box-color));
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    z-index: 20;
+    transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  /* 蓋の縦リボン */
+  .box-lid::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16.5%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ribbon-color), var(--ribbon-light), var(--ribbon-color));
+  }
+
+  /* 蝶結びリボン */
+  .bow {
+    position: absolute;
+    top: 2%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36%;
+    height: 16%;
+    z-index: 19;
+    transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .bow::before, .bow::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 48%;
+    height: 100%;
+    border: 14px solid var(--ribbon-color);
+    border-radius: 50% 50% 0 50%;
+    background: rgba(255, 209, 102, 0.2);
+  }
+  .bow::before {
+    left: 0;
+    transform: rotate(-15deg);
+  }
+  .bow::after {
+    right: 0;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(15deg);
+  }
+
+  /* 開封時のアニメーション状態 */
+  .opened .box-lid {
+    transform: translateY(-120vh) rotate(35deg);
+    opacity: 0;
+  }
+  .opened .bow {
+    transform: translate(-50%, -120vh) rotate(-45deg);
+    opacity: 0;
+  }
+  .opened .box-body {
+    transform: translateY(30vh) scale(0.85);
+    opacity: 0.3;
+    transition: all 0.8s ease;
+  }
+
+  /* 飛び出す中身（画像） */
+  .prize-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 85vw;
+    height: 85vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .opened .prize-container {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .prize-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow: 0 0 60px rgba(255, 215, 0, 0.8), 0 20px 50px rgba(0,0,0,0.8);
+    background: #fff;
+    padding: 8px;
+  }
+
+  /* 後光エフェクト */
+  .glow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 120vmax;
+    height: 120vmax;
+    transform: translate(-50%, -50%) scale(0);
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 223, 0, 0.15) 0deg 15deg,
+      transparent 15deg 30deg
+    );
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  .opened .glow {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin {
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  /* 画像設定モーダル */
+  #settings-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+  }
+  .modal-content {
+    background: #2b2d42;
+    padding: 25px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .modal-content h3 { margin-top: 0; }
+  .file-group { margin-bottom: 18px; }
+  .file-group label { display: block; margin-bottom: 6px; font-weight: bold; color: #ffd166; }
+  input[type="file"] { width: 100%; color: #fff; }
+</style>
+</head>
+<body>
+
+  <!-- 紙吹雪 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 後光 -->
+  <div class="glow" id="glow"></div>
+
+  <!-- 右上の操作パネル -->
+  <div class="controls">
+    <button class="btn active" id="btn-p1" onclick="selectPattern(1)">中身A</button>
+    <button class="btn" id="btn-p2" onclick="selectPattern(2)">中身B</button>
+    <button class="btn" onclick="resetBox()">リセット</button>
+    <button class="btn" onclick="openSettings()">⚙ 画像設定</button>
+  </div>
+
+  <!-- iOS/タブレット用 センサー有効化ボタン -->
+  <button id="sensor-btn" onclick="requestSensorPermission()">📱 タブレットの振り検知をONにする</button>
+
+  <!-- メインステージ -->
+  <div class="stage" id="stage">
+    <div class="gift-container" id="gift-box" onclick="manualShake()">
+      <div class="bow"></div>
+      <div class="box-lid"></div>
+      <div class="box-body"></div>
+    </div>
+
+    <div class="prize-container" id="prize-container">
+      <img id="prize-img" class="prize-image" src="" alt="サプライズ画像">
+    </div>
+  </div>
+
+  <!-- 画像設定モーダル -->
+  <div id="settings-modal">
+    <div class="modal-content">
+      <h3>🎁 プレゼントの中身を設定</h3>
+      <div class="file-group">
+        <label>パターンAの画像を選択:</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 1)">
+      </div>
+      <div class="file-group">
+        <label>パターンBの画像を選択:</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 2)">
+      </div>
+      <p style="font-size: 12px; color: #ccc;">※選択した画像はブラウザ内に一時保持されます。リロードすると初期画像に戻ります。</p>
+      <button class="btn active" style="width: 100%; padding: 12px;" onclick="closeSettings()">完了して閉じる</button>
+    </div>
+  </div>
+
+<script>
+  // デフォルトのダミー画像（SVGデータURI）
+  const defaultImg1 = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+      <rect width="800" height="600" fill="#fff8e7"/>
+      <text x="400" y="280" font-family="sans-serif" font-size="60" font-weight="bold" fill="#e63946" text-anchor="middle">🎉 パターン A 🎉</text>
+      <text x="400" y="360" font-family="sans-serif" font-size="28" fill="#333" text-anchor="middle">右上の「⚙ 画像設定」から好きな画像に変更できます</text>
+    </svg>
+  `);
+  const defaultImg2 = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+      <rect width="800" height="600" fill="#e0fbfc"/>
+      <text x="400" y="280" font-family="sans-serif" font-size="60" font-weight="bold" fill="#0077b6" text-anchor="middle">✨ パターン B ✨</text>
+      <text x="400" y="360" font-family="sans-serif" font-size="28" fill="#333" text-anchor="middle">右上の「⚙ 画像設定」から好きな画像に変更できます</text>
+    </svg>
+  `);
+
+  let images = { 1: defaultImg1, 2: defaultImg2 };
+  let currentPattern = 1;
+  let isOpened = false;
+  let shakeProgress = 0; // 0〜100で開封
+
+  const stage = document.getElementById('stage');
+  const giftBox = document.getElementById('gift-box');
+  const prizeImg = document.getElementById('prize-img');
+  prizeImg.src = images[1];
+
+  // パターン切り替え
+  function selectPattern(num) {
+    currentPattern = num;
+    prizeImg.src = images[num];
+    document.getElementById('btn-p1').classList.toggle('active', num === 1);
+    document.getElementById('btn-p2').classList.toggle('active', num === 2);
+  }
+
+  // 画像アップロード処理
+  function loadImage(event, num) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      images[num] = e.target.result;
+      if (currentPattern === num) {
+        prizeImg.src = images[num];
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openSettings() { document.getElementById('settings-modal').style.display = 'flex'; }
+  function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
+
+  // リセット処理
+  function resetBox() {
+    isOpened = false;
+    shakeProgress = 0;
+    stage.classList.remove('opened');
+    document.body.classList.remove('opened');
+    stopConfetti();
+  }
+
+  // 揺れを検知したときの処理
+  function triggerShake(intensity = 35) {
+    if (isOpened) return;
+
+    // 揺れアニメーション再発火
+    giftBox.classList.remove('shaking');
+    void giftBox.offsetWidth;
+    giftBox.classList.add('shaking');
+
+    shakeProgress += intensity;
+    if (shakeProgress >= 100) {
+      openGiftBox();
+    }
+  }
+
+  // 手動クリック・スペースキーでの代用（PCテスト・緊急用）
+  function manualShake() {
+    triggerShake(40);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') manualShake();
+  });
+
+  // プレゼント開封！
+  function openGiftBox() {
+    if (isOpened) return;
+    isOpened = true;
+    stage.classList.add('opened');
+    document.body.classList.add('opened');
+    startConfetti();
+  }
+
+  // --- 加速度センサー（振る検知） ---
+  let lastX = null, lastY = null, lastZ = null;
+  let lastShakeTime = 0;
+  const SHAKE_THRESHOLD = 18; // 振る強さのしきい値（敏感すぎる場合は25程度に上げる）
+
+  function handleMotion(event) {
+    const acc = event.accelerationIncludingGravity || event.acceleration;
+    if (!acc) return;
+
+    const { x, y, z } = acc;
+    if (lastX !== null) {
+      const deltaX = Math.abs(x - lastX);
+      const deltaY = Math.abs(y - lastY);
+      const deltaZ = Math.abs(z - lastZ);
+
+      if (deltaX + deltaY + deltaZ > SHAKE_THRESHOLD) {
+        const now = Date.now();
+        if (now - lastShakeTime > 200) { // 連続検知のクールダウン
+          lastShakeTime = now;
+          triggerShake(40); // 2〜3回振ると開く設定
+        }
+      }
+    }
+    lastX = x; lastY = y; lastZ = z;
+  }
+
+  // iOS 13+ 対応のセンサー許可リクエスト
+  function requestSensorPermission() {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission()
+        .then(response => {
+          if (response === 'granted') {
+            window.addEventListener('devicemotion', handleMotion);
+            document.getElementById('sensor-btn').style.display = 'none';
+          } else {
+            alert('センサーへのアクセスが拒否されました。ボックスをタップして開くこともできます。');
+          }
+        })
+        .catch(console.error);
+    } else {
+      // AndroidやPCなど許可不要の環境
+      window.addEventListener('devicemotion', handleMotion);
+      document.getElementById('sensor-btn').style.display = 'none';
+    }
+  }
+
+  // 許可不要な端末向けに初期登録も試みる
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+    window.addEventListener('devicemotion', handleMotion);
+  }
+
+  // --- 紙吹雪エフェクト ---
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let confettiParticles = [];
+  let confettiAnimId = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function startConfetti() {
+    confettiParticles = [];
+    const colors = ['#ffb703', '#fb8500', '#e63946', '#00b4d8', '#06d6a0', '#ffffff'];
+    for (let i = 0; i < 180; i++) {
+      confettiParticles.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 28,
+        vy: (Math.random() - 0.7) * 28 - 5,
+        size: Math.random() * 12 + 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 15
+      });
+    }
+    if (!confettiAnimId) animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiParticles.forEach((p, index) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.45; // 重力
+      p.vx *= 0.98; // 空気抵抗
+      p.rotation += p.vRot;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+
+      if (p.y > canvas.height + 50) {
+        confettiParticles.splice(index, 1);
+      }
+    });
+
+    if (confettiParticles.length > 0) {
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+      confettiAnimId = null;
+    }
+  }
+
+  function stopConfetti() {
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    confettiAnimId = null;
+    confettiParticles = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+</script>
+</body>
+</html>
