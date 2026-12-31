@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全部サビで年越し</title>
+<meta name="claude:search" content="複数の曲や動画のサビを、0時ちょうどに同時に鳴らす年越しタイマー。ファイルを選んでサビの位置を合わせて待つ。">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#17204a;--sub:#5b6490;--line:#d5daee;--hot:#ffc93c;--onhot:#231a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1030;--card:#151c46;--ink:#eef0ff;--sub:#a3abd8;--line:#2d3670;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1030;--card:#151c46;--ink:#eef0ff;--sub:#a3abd8;--line:#2d3670;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",system-ui,sans-serif;line-height:1.6}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:1.3rem;margin:0;text-align:center}
+#count{font-size:clamp(3rem,17vw,5.5rem);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+#status{text-align:center;color:var(--sub);margin:0 0 12px}
+button,.pick{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.hot{background:var(--hot);color:var(--onhot);border-color:var(--hot)}
+.wide{display:block;width:100%;text-align:center;margin:8px 0}
+button:disabled{opacity:.4}
+.track{border-top:2px solid var(--line);padding:12px 0}
+.name{font-weight:700;overflow-wrap:anywhere}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row button{flex:1}
+input[type=range]{width:100%;accent-color:var(--hot)}
+small{color:var(--sub)}
+#stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,200px),1fr));gap:6px;margin-bottom:12px}
+#stage video{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>全部サビで年越し</h1>
+<div id="count">--:--:--</div>
+<p id="status">曲を何曲でも追加してね</p>
+<div id="stage"></div>
+<label class="pick wide">＋ 曲・動画を追加（複数OK）<input id="file" type="file" accept="audio/*,video/*" multiple hidden></label>
+<div id="list"></div>
+<button id="go" class="hot wide" disabled>年越しにセットする</button>
+<div class="row"><button id="test" disabled>テスト（年越し10秒前にする）</button><button id="stop">止める</button></div>
+<p><small>セットしたら画面を開いたまま待ってね。iPhoneはマナーモードを解除。時刻はこの端末の時計に合わせるよ。ファイルはどこにも送りません。</small></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let ctx,out,tracks=[],live=[],target=null,lock=null,base=0,testing=false;
+function syncVideo(t){
+  const v=t.video;if(!v)return;
+  const s=live.filter(x=>x.track===t).pop(),p=s?ctx.currentTime-s.at:-1;
+  if(p>=0&&p<t.buf.duration){
+    if(Math.abs(v.currentTime-p)>0.25&&!v.seeking)v.currentTime=p;
+    if(v.paused)v.play().catch(()=>{});
+  }else if(!v.paused)v.pause();
+}
+function audio(){
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createDynamicsCompressor();out.connect(ctx.destination);}
+  ctx.resume();return ctx;
+}
+const nextYear=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+function stopAll(){live.forEach(s=>{try{s.stop()}catch(e){}});live=[];}
+function play(t,when,offset){
+  const s=ctx.createBufferSource(),g=ctx.createGain();
+  s.buffer=t.buf;g.gain.value=t.vol;s.connect(g).connect(out);
+  g.gain.value=t.vol;s.start(when,offset);s.gain_=g;s.track=t;s.at=when-offset;live.push(s);return s;
+}
+function schedule(){
+  stopAll();
+  const left=(target-Date.now())/1000,now=ctx.currentTime;
+  base=Date.now()-now*1000;
+  tracks.forEach(t=>{
+    const delay=left-t.chorus;
+    if(delay>=0)play(t,now+delay,0);
+    else if(-delay<t.buf.duration)play(t,now,-delay);
+  });
+}
+async function arm(at,isTest){
+  audio();target=at;testing=!!isTest;
+  tracks.forEach(t=>{if(t.video){t.video.pause();t.video.currentTime=0;}});
+  schedule();window.scrollTo(0,0);
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+function disarm(){target=null;stopAll();if(lock)lock.release().catch(()=>{});$('#status').textContent='止めました';}
+function ready(){$('#go').disabled=$('#test').disabled=!tracks.length;}
+function addCard(t){
+  const d=document.createElement('div');d.className='track';
+  d.innerHTML=`<div class="name"></div><input class="pos" type="range" min="0" max="${t.buf.duration}" step="0.1" value="0" aria-label="再生位置">
+  <div class="row"><button data-a="play">▶ 聞く</button><button data-a="mark" class="hot">ここがサビ！</button></div>
+  <div>サビ <b class="ch">0:00.0</b></div>
+  <div class="row"><button data-d="-1">−1秒</button><button data-d="-0.1">−0.1</button><button data-d="0.1">＋0.1</button><button data-d="1">＋1秒</button></div>
+  <div class="row"><button data-a="check">3秒前から確認</button><button data-a="del">削除</button></div>
+  <small>音量</small><input class="vol" type="range" min="0" max="1.5" step="0.05" value="1" aria-label="音量">`;
+  d.querySelector('.name').textContent=t.name;
+  const pos=d.querySelector('.pos');let src=null,from=0,started=0;
+  const set=v=>{t.chorus=Math.min(t.buf.duration,Math.max(0,v));d.querySelector('.ch').textContent=fmt(t.chorus);if(target)schedule();};
+  const listen=at=>{audio();if(target)disarm();stopAll();from=at;started=ctx.currentTime;src=play(t,0,at);};
+  t.tick=()=>{if(src&&live.includes(src))pos.value=from+ctx.currentTime-started;};
+  d.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d)set(t.chorus+Number(b.dataset.d));
+    else if(b.dataset.a==='play'){if(live.includes(src))stopAll();else listen(Number(pos.value));}
+    else if(b.dataset.a==='mark')set(Number(pos.value));
+    else if(b.dataset.a==='check')listen(Math.max(0,t.chorus-3));
+    else{live.filter(s=>s.track===t).forEach(s=>s.stop());tracks=tracks.filter(x=>x!==t);if(t.video){URL.revokeObjectURL(t.video.src);t.video.remove();}d.remove();ready();}
+  };
+  pos.oninput=()=>{if(live.includes(src))listen(Number(pos.value));};
+  d.querySelector('.vol').oninput=e=>{t.vol=Number(e.target.value);live.filter(s=>s.track===t).forEach(s=>s.gain_.gain.value=t.vol);};
+  $('#list').append(d);
+}
+$('#file').onchange=async e=>{
+  audio();const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    $('#status').textContent='読み込み中: '+f.name;
+    try{
+      const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+      const t={name:f.name,buf,chorus:0,vol:1};
+      if(f.type.startsWith('video')){
+        const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+        v.src=URL.createObjectURL(f);$('#stage').append(v);t.video=v;
+      }tracks.push(t);addCard(t);ready();
+      $('#status').textContent='サビの位置を合わせてね';
+    }catch(err){$('#status').textContent=f.name+' は読めませんでした。mp3やm4aを試してね';}
+  }
+};
+$('#go').onclick=()=>arm(nextYear());
+$('#test').onclick=()=>arm(Date.now()+10000,true);
+$('#stop').onclick=disarm;
+setInterval(()=>{
+  const goal=target||nextYear(),ms=goal-Date.now(),s=Math.max(0,Math.ceil(ms/1000));
+  $('#count').textContent=ms<=0?'🎆'+new Date(nextYear()).getFullYear():[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+  tracks.forEach(t=>{t.tick();syncVideo(t);});
+  if(target){
+    $('#status').textContent=ms>0?(testing?'テスト中：年越し10秒前！':tracks.length+'曲セット中。画面はこのままで'):'サビ！！';
+    if(ms>0&&ctx.state==='running'&&Math.abs(Date.now()-ctx.currentTime*1000-base)>150)schedule();
+    if(ms>0&&ctx.state!=='running')$('#status').textContent='画面をタップして音を再開してね';
+  }
+},100);
+document.addEventListener('pointerdown',()=>{if(ctx)ctx.resume();});
+</script>
+</body>
+</html>
